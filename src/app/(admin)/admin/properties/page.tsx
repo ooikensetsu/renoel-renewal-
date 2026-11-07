@@ -48,6 +48,8 @@ import {
   matchesAdminFilter,
   isAdminFilterActive,
   agencyOptions,
+  agencyNameMatches,
+  NO_AGENCY,
   type AdminPropertyFilter,
 } from "@/lib/adminPropertyFilter";
 import {
@@ -138,7 +140,7 @@ export default function PropertyManagement() {
   const fileInputRef = useRef<HTMLInputElement>(null);
 
   // 一覧の絞り込み。判定は src/lib/adminPropertyFilter.ts に集約している。
-  const NO_FILTER: AdminPropertyFilter = { keyword: "", syubetu: "all", level: "all", agency: "all", top: "all", transaction: "all" };
+  const NO_FILTER: AdminPropertyFilter = { keyword: "", syubetu: "all", level: "all", agency: "all", agencyKeyword: "", top: "all", transaction: "all" };
   // 取扱会社の画面（/admin/agencies）から ?agency=会社名 で来たら、その会社で絞り込んで開く
   const searchParams = useSearchParams();
   const [filter, setFilter] = useState<AdminPropertyFilter>(() => ({
@@ -154,6 +156,7 @@ export default function PropertyManagement() {
   const searchId = useId();
   const levelId = useId();
   const agencyId = useId();
+  const agencyKeywordId = useId();
   const topId = useId();
   const transactionId = useId();
 
@@ -412,7 +415,22 @@ export default function PropertyManagement() {
     setPage(1);
     setSelectedIds(new Set());
   };
-  const agencyChoices = useMemo(() => agencyOptions(properties), [properties]);
+  const allAgencyChoices = useMemo(() => agencyOptions(properties), [properties]);
+  // 会社名を入れたら、プルダウンもその名を含む会社だけにする（2026-11-07）。
+  // 選択中の会社は名前が合わなくても残す（選択欄の表示が別の会社にずれないように）。
+  const agencyChoices = useMemo(
+    () =>
+      allAgencyChoices.filter(
+        (o) =>
+          o.value === filter.agency ||
+          (o.value !== NO_AGENCY && agencyNameMatches(o.label, filter.agencyKeyword)) ||
+          (o.value === NO_AGENCY && filter.agencyKeyword.trim() === "")
+      ),
+    [allAgencyChoices, filter.agency, filter.agencyKeyword]
+  );
+  const matchedAgencyCount = agencyChoices.filter(
+    (o) => o.value !== NO_AGENCY && agencyNameMatches(o.label, filter.agencyKeyword)
+  ).length;
   // 種別タブの件数。種別以外の絞り込みは効かせたまま数える。
   const countBySyubetu = (code: "all" | number) =>
     properties.filter((p) => matchesAdminFilter(p, { ...filter, syubetu: code })).length;
@@ -602,8 +620,19 @@ export default function PropertyManagement() {
               </select>
             </div>
             <div className="flex items-center gap-2">
-              <label htmlFor={agencyId} className="text-sm font-bold text-reno-mute-dark">
+              <label htmlFor={agencyKeywordId} className="text-sm font-bold text-reno-mute-dark">
                 取扱店
+              </label>
+              <input
+                id={agencyKeywordId}
+                type="search"
+                value={filter.agencyKeyword}
+                onChange={(e) => updateFilter({ agencyKeyword: e.target.value })}
+                placeholder="会社名で検索"
+                className="px-3 py-2.5 rounded-xl border border-reno-line bg-white text-sm text-ink outline-none focus:border-teal w-40"
+              />
+              <label htmlFor={agencyId} className="sr-only">
+                取扱店を選ぶ
               </label>
               <select
                 id={agencyId}
@@ -611,7 +640,9 @@ export default function PropertyManagement() {
                 onChange={(e) => updateFilter({ agency: e.target.value })}
                 className="px-3 py-2.5 rounded-xl border border-reno-line bg-white text-sm font-bold text-ink outline-none focus:border-teal max-w-64"
               >
-                <option value="all">すべて</option>
+                <option value="all">
+                  {filter.agencyKeyword.trim() === "" ? "すべて" : `検索に合う全社（${matchedAgencyCount}社）`}
+                </option>
                 {agencyChoices.map((o) => (
                   <option key={o.value} value={o.value}>
                     {o.label}（{o.count}件）

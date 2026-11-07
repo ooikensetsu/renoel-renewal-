@@ -25,7 +25,7 @@ function prop(overrides: Partial<FilterableProperty> = {}): FilterableProperty {
   };
 }
 
-const ALL: AdminPropertyFilter = { keyword: "", syubetu: "all", level: "all", agency: "all", top: "all", transaction: "all" };
+const ALL: AdminPropertyFilter = { keyword: "", syubetu: "all", level: "all", agency: "all", agencyKeyword: "", top: "all", transaction: "all" };
 
 test("指定なしなら全件通る", () => {
   assert.equal(matchesAdminFilter(prop(), ALL), true);
@@ -43,6 +43,25 @@ test("取扱店で絞れる。空欄・null は「未登録」として選べる
   assert.equal(matchesAdminFilter(prop(), { ...ALL, agency: "別の会社" }), false);
   assert.equal(matchesAdminFilter(prop({ agencyName: null }), { ...ALL, agency: NO_AGENCY }), true);
   assert.equal(matchesAdminFilter(prop({ agencyName: "  " }), { ...ALL, agency: NO_AGENCY }), true);
+});
+
+test("取扱店は会社名の一部で探せる。（株）と(株)・全角半角・空白の違いは無視する", () => {
+  const p = prop({ agencyName: "（株）テスト不動産　加古川店" });
+  assert.equal(matchesAdminFilter(p, { ...ALL, agencyKeyword: "テスト" }), true);
+  assert.equal(matchesAdminFilter(p, { ...ALL, agencyKeyword: "(株)テスト" }), true);
+  assert.equal(matchesAdminFilter(p, { ...ALL, agencyKeyword: "不動産 加古川" }), true);
+  assert.equal(matchesAdminFilter(p, { ...ALL, agencyKeyword: "姫路店" }), false);
+  // 未登録の物件は、会社名を入れたら出さない
+  assert.equal(matchesAdminFilter(prop({ agencyName: null }), { ...ALL, agencyKeyword: "テスト" }), false);
+  // 空白だけは指定なし
+  assert.equal(matchesAdminFilter(prop({ agencyName: null }), { ...ALL, agencyKeyword: "  " }), true);
+  // 物件の検索語欄では会社名に当てない（従来どおり）
+  assert.equal(matchesAdminFilter(p, { ...ALL, keyword: "加古川店" }), false);
+});
+
+test("取扱店の会社名検索は絞り込み中とみなす", () => {
+  assert.equal(isAdminFilterActive({ ...ALL, agencyKeyword: "テスト" }), true);
+  assert.equal(isAdminFilterActive({ ...ALL, agencyKeyword: " " }), false);
 });
 
 test("検索語は掲載会社管理番号に当たり、物件管理番号には当てない", () => {

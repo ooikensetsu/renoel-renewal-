@@ -73,12 +73,16 @@ export function parsePropertyListState(v: unknown): ListState<AdminPropertyFilte
   // 取引態様は 2026-10-27 に足した。それより前に保存した状態には無いので「すべて」とみなす
   const transaction = f.transaction ?? "all";
   if (transaction !== "all" && !TRANSACTION_CATEGORIES.some((c) => c.value === transaction)) return null;
+  // 取扱店の会社名検索は 2026-11-07 に足した。それより前の保存には無いので空とみなす
+  const agencyKeyword = f.agencyKeyword ?? "";
+  if (typeof agencyKeyword !== "string") return null;
   return {
     filter: {
       keyword: f.keyword,
       syubetu,
       level,
       agency: f.agency,
+      agencyKeyword,
       top: f.top,
       transaction: transaction as AdminPropertyFilter["transaction"],
     },
