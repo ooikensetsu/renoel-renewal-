@@ -745,9 +745,9 @@ export default function PropertyManagement() {
                     />
                   </th>
                   <th scope="col" className="px-3 py-3 w-[28%]">物件情報</th>
-                  <th scope="col" className="px-3 py-3 w-[16%]">取扱店</th>
-                  <th scope="col" className="px-3 py-3 w-[20%]">所在地 / 間取り</th>
                   <th scope="col" className="px-3 py-3 text-right w-[10%]">価格</th>
+                  <th scope="col" className="px-3 py-3 w-[20%]">所在地 / 間取り</th>
+                  <th scope="col" className="px-3 py-3 w-[16%]">取扱店</th>
                   <th scope="col" className="px-3 py-3 w-[7%]">公開レベル</th>
                   <th scope="col" className="px-2 py-3 w-[7%] text-center" title="チェックした物件をトップページの「新着物件」に出します">
                     トップ<span className="sr-only">ページの新着物件に掲載</span>
@@ -803,14 +803,11 @@ export default function PropertyManagement() {
                         </div>
                       </div>
                     </td>
-                    <td className="px-3 py-4">
-                      <p className="text-ink">{blankToNull(prop.agencyName) ?? "—"}</p>
-                      <p className="text-xs text-reno-mute-dark mt-1 whitespace-nowrap">
-                        {blankToNull(prop.agencyTel) ?? "電話番号未登録"}
-                      </p>
-                      <p className="text-xs text-reno-mute-dark mt-1">
-                        取引態様 {blankToNull(prop.transactionType) ?? "未登録"}
-                      </p>
+                    <td className="px-3 py-4 text-right whitespace-nowrap">
+                      <span className="font-bold text-ink text-base">
+                        {prop.priceMan.toLocaleString("ja-JP")}
+                        <span className="text-sm font-bold text-reno-mute-dark ml-0.5">万円</span>
+                      </span>
                     </td>
                     <td className="px-3 py-4">
                       <p className="text-ink">{prop.address || "—"}</p>
@@ -820,11 +817,14 @@ export default function PropertyManagement() {
                         {prop.areaName && ` ／ ${prop.areaName}`}
                       </p>
                     </td>
-                    <td className="px-3 py-4 text-right whitespace-nowrap">
-                      <span className="font-bold text-ink text-base">
-                        {prop.priceMan.toLocaleString("ja-JP")}
-                        <span className="text-sm font-bold text-reno-mute-dark ml-0.5">万円</span>
-                      </span>
+                    <td className="px-3 py-4">
+                      <p className="text-ink">{blankToNull(prop.agencyName) ?? "—"}</p>
+                      <p className="text-xs text-reno-mute-dark mt-1 whitespace-nowrap">
+                        {blankToNull(prop.agencyTel) ?? "電話番号未登録"}
+                      </p>
+                      <p className="text-xs text-reno-mute-dark mt-1">
+                        取引態様 {blankToNull(prop.transactionType) ?? "未登録"}
+                      </p>
                     </td>
                     <td className="px-3 py-4">
                       <DisclosureBadge level={prop.disclosureLevel} />
