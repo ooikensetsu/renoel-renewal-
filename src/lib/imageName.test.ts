@@ -58,3 +58,8 @@ test("extensionOf は小文字で返す", () => {
 test("保存先は物件ごとのフォルダ＋ゼロ埋め連番", () => {
   assert.equal(storagePathFor("6991580385", 2, "jpg"), "6991580385/002.jpg");
 });
+
+test("保存先：連番は3桁、suffix を付けると別名になる", () => {
+  assert.equal(storagePathFor("10001", 2, "jpg"), "10001/002.jpg");
+  assert.equal(storagePathFor("10001", 2, "jpg", "1731100000000"), "10001/002-1731100000000.jpg");
+});

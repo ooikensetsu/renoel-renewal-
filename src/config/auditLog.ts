@@ -12,6 +12,7 @@ export const AUDIT_ACTIONS = {
   PROPERTY_CONFIRMATION: { label: "物件確認の記録", group: "変更" },
   IMAGE_UPLOAD: { label: "画像の登録", group: "変更" },
   IMAGE_DELETE: { label: "画像の削除", group: "変更" },
+  IMAGE_REORDER: { label: "画像の並べ替え", group: "変更" },
   USER_CREATE: { label: "会員の登録", group: "変更" },
   USER_STATUS: { label: "会員の状態変更", group: "変更" },
   USER_DELETE: { label: "会員の削除", group: "変更" },

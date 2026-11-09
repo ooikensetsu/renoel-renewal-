@@ -1,12 +1,14 @@
 "use client";
 
 import { useRef, useState } from "react";
-import { ImagePlus, Trash2, AlertTriangle } from "lucide-react";
+import { ImagePlus, Trash2, AlertTriangle, GripVertical } from "lucide-react";
 import {
   uploadImagesForProperty,
   deletePropertyImage,
+  reorderPropertyImages,
   type ImageUploadResult,
 } from "@/app/actions/propertyImages";
+import { moveItem } from "@/lib/imageOrder";
 import { MAX_FILE_LABEL, MAX_IMAGES_PER_PROPERTY, ALLOWED_EXTENSIONS } from "@/config/images";
 
 type Image = { id: number; path: string; sortOrder: number };
@@ -24,6 +26,43 @@ export default function PropertyImages({
   const [busy, setBusy] = useState(false);
   const [results, setResults] = useState<ImageUploadResult[]>([]);
   const [error, setError] = useState("");
+  // ドラッグ中の並び。保存が終わるまで画面はこちらを出す（2026-11-09）
+  const [ordered, setOrdered] = useState(images);
+  const [shownImages, setShownImages] = useState(images);
+  const [draggingId, setDraggingId] = useState<number | null>(null);
+  const [dropTargetId, setDropTargetId] = useState<number | null>(null);
+
+  // 追加・削除・保存のあとにサーバーから届いた並びへ合わせ直す
+  if (shownImages !== images) {
+    setShownImages(images);
+    setOrdered(images);
+  }
+
+  // 番号の欄は従来どおり連番（ファイル名の「_連番」と同じ値）。並べ替えても位置ごとの番号は変わらない
+  const slotNumbers = images.map((img) => img.sortOrder).sort((a, b) => a - b);
+
+  async function handleDrop(targetId: number) {
+    const from = ordered.findIndex((img) => img.id === draggingId);
+    const to = ordered.findIndex((img) => img.id === targetId);
+    setDraggingId(null);
+    setDropTargetId(null);
+    if (from === -1 || to === -1 || from === to) return;
+
+    const before = ordered;
+    const next = moveItem(ordered, from, to);
+    setOrdered(next);
+    setBusy(true);
+    setError("");
+    const res = await reorderPropertyImages(
+      propertyId,
+      next.map((img) => img.id)
+    );
+    if (!res.success) {
+      setOrdered(before);
+      setError(res.error);
+    }
+    setBusy(false);
+  }
 
   async function handleFiles(e: React.ChangeEvent<HTMLInputElement>) {
     const files = e.target.files;
@@ -58,7 +97,7 @@ export default function PropertyImages({
         <h2 className="text-lg font-bold text-ink">物件画像</h2>
         <p className="text-xs font-bold text-reno-mute-dark mt-1">
           {ALLOWED_EXTENSIONS.join(" / ")}・1枚 {MAX_FILE_LABEL} まで・1物件 {MAX_IMAGES_PER_PROPERTY} 枚まで。
-          先頭の画像が一覧のサムネイルになります。
+          先頭の画像が一覧のサムネイルになります。画像をドラッグすると順番を入れ替えられます。
         </p>
       </div>
 
@@ -78,22 +117,51 @@ export default function PropertyImages({
         </p>
       )}
 
-      {images.length === 0 ? (
+      {ordered.length === 0 ? (
         <p className="text-sm font-bold text-reno-mute-dark py-6 text-center">
           画像が登録されていません。
         </p>
       ) : (
         <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
-          {images.map((img) => (
-            <div key={img.id} className="relative group">
+          {ordered.map((img, i) => (
+            <div
+              key={img.id}
+              draggable={!busy}
+              onDragStart={(e) => {
+                e.dataTransfer.effectAllowed = "move";
+                setDraggingId(img.id);
+              }}
+              onDragOver={(e) => {
+                if (draggingId === null) return;
+                e.preventDefault();
+                if (dropTargetId !== img.id) setDropTargetId(img.id);
+              }}
+              onDragLeave={() => {
+                if (dropTargetId === img.id) setDropTargetId(null);
+              }}
+              onDrop={(e) => {
+                e.preventDefault();
+                handleDrop(img.id);
+              }}
+              onDragEnd={() => {
+                setDraggingId(null);
+                setDropTargetId(null);
+              }}
+              className={`relative group rounded-2xl ${busy ? "cursor-wait" : "cursor-grab active:cursor-grabbing"} ${
+                draggingId === img.id ? "opacity-40" : ""
+              } ${dropTargetId === img.id && draggingId !== img.id ? "ring-4 ring-ink ring-offset-2" : ""}`}
+              data-image-id={img.id}
+            >
               {/* eslint-disable-next-line @next/next/no-img-element -- 外部ストレージ配信のため */}
               <img
                 src={img.path}
-                alt={`物件画像 ${img.sortOrder}`}
-                className="w-full aspect-[4/3] object-cover rounded-2xl border border-reno-line"
+                alt={`物件画像 ${slotNumbers[i]}`}
+                draggable={false}
+                className="w-full aspect-[4/3] object-cover rounded-2xl border border-reno-line pointer-events-none"
               />
-              <span className="absolute top-2 left-2 bg-black/60 text-white text-xs font-bold px-2 py-1 rounded">
-                {img.sortOrder}
+              <span className="absolute top-2 left-2 bg-black/60 text-white text-xs font-bold px-2 py-1 rounded inline-flex items-center gap-1">
+                <GripVertical size={12} aria-hidden="true" />
+                {slotNumbers[i]}
               </span>
               <button
                 type="button"
