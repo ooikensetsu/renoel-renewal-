@@ -185,7 +185,7 @@ test("返信先は RENOEL の連絡先にする（様式に入っているモリ
   assert.equal(cell(xml, "L3"), "大井建設工業株式会社");
   assert.equal(cell(xml, "L4"), "〒385-0029　長野県佐久市佐久平駅南9-1");
   assert.equal(cell(xml, "L5"), "TEL：0120-556-119");
-  assert.equal(cell(xml, "L6"), "FAX：【要確認】");
+  assert.equal(cell(xml, "L6"), "FAX：0267-32-2935");
   for (const ref of ["L3", "L4", "L5", "L6"]) assert.doesNotMatch(cell(xml, ref), /モリシタ|姫路|079-29/, ref);
 });
 

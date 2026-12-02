@@ -31,13 +31,13 @@ export const COMPANY = {
 /**
  * 物件確認依頼書（Excel）の返信先。取扱会社がFAXで返す宛先として、様式の L3〜L6 に書く。
  * 様式はモリシタ版から移植したもので、返信先にモリシタハウスの社名・住所・電話・FAXが入っていた。
- * 【要確認】FAX番号は未入手。電話を問い合わせ用のフリーダイヤルのままにするかも未確認。
+ * FAX番号は 2026-12-02 大野の指示で設定。【要確認】電話を問い合わせ用のフリーダイヤルのままにするかは未確認。
  */
 export const CONFIRMATION_REPLY_TO = {
   name: COMPANY.legalName,
   address: `〒${COMPANY.zip}　${COMPANY.address}`,
   tel: COMPANY.tel,
-  fax: "【要確認】",
+  fax: "0267-32-2935",
 } as const;
 
 /**
