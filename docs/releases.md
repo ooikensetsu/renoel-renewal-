@@ -741,3 +741,4 @@ $ node --test
 実行者：Claude（大野の指示）。DB変更なし。`src/config/company.ts` の `CONFIRMATION_REPLY_TO.fax` を【要確認】→ `0267-32-2935`。
 **ローカル検品**：test 221件中220件合格（スキップ1件は既存）。管理画面から一括印刷を出力し、L6 が「FAX：0267-32-2935」、qlmanage で表示確認。
 **残り【要確認】**：返信先の電話をフリーダイヤル 0120-556-119 のままにするか。
+**リリース結果**：6b19663 を `202610oono` へ push。Vercel は success。`/`・`/properties`・`/property/283` は200、管理画面は307。
