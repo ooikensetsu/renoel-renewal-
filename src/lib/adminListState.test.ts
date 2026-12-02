@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import { parseAgencyListState, parsePropertyListState, parseUserListState } from "./adminListState.ts";
 
 const PROPERTY_STATE = {
-  filter: { keyword: "佐久", syubetu: 2, level: "all", agency: "テスト不動産", top: "on", transaction: "exclusive" },
+  filter: { keyword: "佐久", syubetu: 2, level: "all", agency: "テスト不動産", agencyKeyword: "テスト", top: "on", transaction: "exclusive" },
   page: 6,
   perPage: 50,
 };
@@ -88,4 +88,16 @@ test("取扱会社：タブや検索語が想定外なら戻さない", () => {
     assert.equal(parseAgencyListState({ ...base, filter: { ...base.filter, ...patch } }), null, JSON.stringify(patch));
   }
   assert.equal(parseAgencyListState({ ...base, page: 0 }), null);
+});
+
+test("物件：取扱店の会社名検索を足す前（2026-11-07 より前）に保存した状態は空として戻す", () => {
+  const { agencyKeyword: _omit, ...old } = PROPERTY_STATE.filter;
+  void _omit;
+  const restored = parsePropertyListState({ ...PROPERTY_STATE, filter: old });
+  assert.equal(restored?.filter.agencyKeyword, "");
+  assert.equal(restored?.filter.agency, "テスト不動産");
+});
+
+test("物件：取扱店の会社名検索が文字列でなければ捨てる", () => {
+  assert.equal(parsePropertyListState({ ...PROPERTY_STATE, filter: { ...PROPERTY_STATE.filter, agencyKeyword: 1 } }), null);
 });

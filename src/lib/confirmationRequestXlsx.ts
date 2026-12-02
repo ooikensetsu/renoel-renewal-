@@ -8,7 +8,8 @@
  * - 1枚に10件。10件を超える会社は2枚目以降のシートに続ける（No. は通し番号）
  * - 取扱会社が未登録の物件は書き出さない（宛先が無いため）
  * - 「使い方」シートは送付先に要らないため外す
- * - 弊社管理番号の欄には掲載会社管理番号を入れる（2026-10-15 大野の指示）。御社管理番号の欄は空けておく
+ * - 御社管理番号の欄（上段）に掲載会社管理番号を入れ、弊社管理番号の欄（下段）は空けておく（2026-11-10 大野の指示）。
+ *   掲載会社管理番号は取扱会社が付けた番号なので「御社」側が正しい。2026-10-15〜11-09 は弊社側に入れていた
  * - 直近確認時の状況の欄には、物件確認の最新の状況（有・商談・保留・中止・済）を入れる。記録が無ければ空欄
  *   （2026-10-27 大野の指示。それまでは公開状態を入れていたが、公開状態は社内の区分で取扱会社には意味が無い）
  * - 分譲地名・マンション名の欄には、マンションの物件名だけを入れる。戸建て・土地の物件名は
@@ -309,7 +310,7 @@ export function fillSheet(
     const p = rows[i];
     xml = setCell(xml, `A${top}`, (page - 1) * ROWS_PER_SHEET + i + 1);
     if (!p) continue;
-    xml = setCell(xml, `B${bottom}`, text(p.listingCompanyNo), styles.shrink);
+    xml = setCell(xml, `B${top}`, text(p.listingCompanyNo), styles.shrink);
     xml = setCell(xml, `C${top}`, PROPERTY_TYPE_LABEL[p.syubetu] ?? "");
     xml = setCell(xml, `C${bottom}`, text(p.confirmationStatus));
     xml = setCell(xml, `D${top}`, p.syubetu === PROPERTY_TYPE.MANSION ? text(p.title) : "", styles.small);

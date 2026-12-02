@@ -6,6 +6,7 @@ import { requireAdmin, authErrorMessage } from "@/lib/auth";
 import { reportError } from "@/lib/errors";
 import { recordAudit } from "@/lib/auditLog";
 import { parseImageFileName, storagePathFor } from "@/lib/imageName";
+import { planImageReorder } from "@/lib/imageOrder";
 import {
   uploadImage,
   deleteImage,
@@ -39,6 +40,9 @@ function checkFile(file: File): string | null {
 /**
  * 1枚を保管先へ入れ、DBに行を作る（無ければ）。
  * 同じ物件・同じ並び順があれば、そのURLだけ差し替える（重複行を増やさない）。
+ *
+ * 並べ替え（2026-11-09）のあとは「002.jpg」が2枚目以外の画像に使われていることがある。
+ * そのまま上書きすると別の画像が消えるので、そのときは別名（002-時刻.jpg）で保存する。
  */
 async function saveOne(
   propertyId: number,
@@ -47,26 +51,39 @@ async function saveOne(
   ext: string,
   file: File
 ): Promise<{ ok: boolean; message: string }> {
+  const registered = await prisma.propertyImage.findMany({
+    where: { propertyId },
+    select: { id: true, path: true, sortOrder: true },
+  });
+  const existing = registered.find((img) => img.sortOrder === order);
+  if (!existing && registered.length >= MAX_IMAGES_PER_PROPERTY) {
+    return { ok: false, message: `1物件 ${MAX_IMAGES_PER_PROPERTY} 枚までです` };
+  }
+
   // DBには Storage 上のパスを保存する（公開URLではない。表示時に署名付きURLを作る。S-07）。
-  const path = storagePathFor(objMngNo, order, ext);
+  let path = storagePathFor(objMngNo, order, ext);
+  const usedByOtherImage = registered.some(
+    (img) => img.id !== existing?.id && toStoragePath(img.path) === path
+  );
+  if (usedByOtherImage) path = storagePathFor(objMngNo, order, ext, String(Date.now()));
+
   const uploaded = await uploadImage(path, file, ext);
   if (!uploaded.ok) return { ok: false, message: uploaded.reason };
-
-  const existing = await prisma.propertyImage.findFirst({
-    where: { propertyId, sortOrder: order },
-  });
 
   if (existing) {
     await prisma.propertyImage.update({
       where: { id: existing.id },
       data: { path },
     });
+    // 差し替え前のファイルが別名だったら、使われなくなるので消す（失敗しても止めない）
+    const oldPath = toStoragePath(existing.path);
+    if (oldPath && oldPath !== path) {
+      const removed = await deleteImage(oldPath);
+      if (!removed.ok) {
+        console.error(`差し替え前の画像を消せませんでした（image ${existing.id}）: ${removed.reason}`);
+      }
+    }
     return { ok: true, message: `${order}枚目を差し替えました` };
-  }
-
-  const count = await prisma.propertyImage.count({ where: { propertyId } });
-  if (count >= MAX_IMAGES_PER_PROPERTY) {
-    return { ok: false, message: `1物件 ${MAX_IMAGES_PER_PROPERTY} 枚までです` };
   }
 
   await prisma.propertyImage.create({
@@ -284,6 +301,51 @@ export async function deletePropertyImage(imageId: number) {
     return { success: true as const };
   } catch (error) {
     return reportError("deletePropertyImage", error, "画像を削除できませんでした。");
+  }
+}
+
+/**
+ * 物件の画像を並べ替える（管理者のみ）。物件詳細のドラッグ操作から使う。
+ * orderedImageIds は画面に並んでいる順の画像ID。保管先のファイルは動かさず、sortOrder だけを入れ替える。
+ */
+export async function reorderPropertyImages(propertyId: number, orderedImageIds: number[]) {
+  const auth = await requireAdmin();
+  if (!auth.ok) return { success: false as const, error: authErrorMessage(auth.reason) };
+
+  try {
+    const current = await prisma.propertyImage.findMany({
+      where: { propertyId },
+      select: { id: true, sortOrder: true },
+    });
+    if (current.length === 0) return { success: false as const, error: "画像が見つかりません。" };
+
+    const plan = planImageReorder(current, orderedImageIds);
+    if (!plan.ok) return { success: false as const, error: plan.reason };
+    if (plan.updates.length === 0) return { success: true as const };
+
+    await prisma.$transaction(
+      plan.updates.map((u) =>
+        prisma.propertyImage.update({
+          where: { id: u.id, propertyId },
+          data: { sortOrder: u.sortOrder },
+        })
+      )
+    );
+
+    revalidatePath("/admin/properties");
+    revalidatePath(`/admin/properties/${propertyId}`);
+    revalidatePath("/properties");
+    revalidatePath(`/property/${propertyId}`);
+    await recordAudit(auth, {
+      action: "IMAGE_REORDER",
+      targetType: "PROPERTY",
+      targetIds: [propertyId],
+      count: plan.updates.length,
+      summary: `並び（画像ID）：${orderedImageIds.join(", ")}`,
+    });
+    return { success: true as const };
+  } catch (error) {
+    return reportError("reorderPropertyImages", error, "画像を並べ替えられませんでした。");
   }
 }
 

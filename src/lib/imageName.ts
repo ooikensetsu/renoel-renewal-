@@ -64,7 +64,11 @@ export function parseImageFileName(fileName: string): ParsedImageName {
   };
 }
 
-/** Storage 上の保存先。物件ごとにフォルダを分ける。 */
-export function storagePathFor(objMngNo: string, order: number, ext: string): string {
-  return `${objMngNo}/${String(order).padStart(3, "0")}.${ext}`;
+/**
+ * Storage 上の保存先。物件ごとにフォルダを分ける。
+ * suffix は、並べ替えのあとで同じ番号のファイルが別の画像に使われているときに付ける（2026-11-09）。
+ */
+export function storagePathFor(objMngNo: string, order: number, ext: string, suffix?: string): string {
+  const base = `${objMngNo}/${String(order).padStart(3, "0")}`;
+  return suffix ? `${base}-${suffix}.${ext}` : `${base}.${ext}`;
 }

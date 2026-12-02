@@ -147,7 +147,7 @@ test("読みがあれば会社を50音順に並べ、読みの無い会社は最
   assert.equal(groups[4].reading, null);
 });
 
-test("様式の欄に値が入る（弊社管理番号＝掲載会社管理番号、直近確認時の状況＝物件確認の最新の状況）", () => {
+test("様式の欄に値が入る（御社管理番号＝掲載会社管理番号、直近確認時の状況＝物件確認の最新の状況）", () => {
   const { groups } = groupForConfirmation([
     property({ confirmationStatus: "商談", syubetu: 3, landMen: null, bldMen: 65.2, title: "A&B <マンション>" }),
   ]);
@@ -161,8 +161,8 @@ test("様式の欄に値が入る（弊社管理番号＝掲載会社管理番�
   assert.equal(cell(xml, "O1"), "1件");
   assert.equal(cell(xml, "L1"), "46310");
   assert.equal(cell(xml, "A12"), "1");
-  assert.equal(cell(xml, "B12"), "", "御社管理番号は空けておく");
-  assert.equal(cell(xml, "B13"), "0123");
+  assert.equal(cell(xml, "B12"), "0123", "御社管理番号＝掲載会社管理番号（2026-11-10）");
+  assert.equal(cell(xml, "B13"), "", "弊社管理番号は空けておく");
   assert.equal(cell(xml, "C12"), "マンション");
   assert.equal(cell(xml, "C13"), "商談");
   assert.equal(cell(xml, "D12"), "A&amp;B &lt;マンション&gt;");
@@ -225,9 +225,9 @@ test("欄に収まらない値の書式：管理番号は縮小して全体を�
   assert.equal(Number(fonts[1]), fontList.length);
 
   const styleOf = (ref: string) => Number(sheets[0].match(new RegExp(`<c r="${ref}" s="(\\d+)"`))![1]);
-  const b13 = list[styleOf("B13")];
-  assert.match(b13, /shrinkToFit="1"/);
-  assert.match(b13, / borderId="14"/, "罫線は様式のまま");
+  const b12 = list[styleOf("B12")];
+  assert.match(b12, /shrinkToFit="1"/);
+  assert.match(b12, / borderId="13"/, "罫線は様式のまま");
   const d12 = list[styleOf("D12")];
   const font = fontList[Number(d12.match(/ fontId="(\d+)"/)![1])];
   assert.match(font, /<sz val="8"\/>/);
@@ -246,8 +246,8 @@ test("10件を超える会社は次のシートに続け、No. を通し番号�
   assert.equal(cell(sheets[2], "R1"), "3/3頁");
   assert.equal(cell(sheets[2], "O1"), "3件");
   assert.equal(cell(sheets[2], "A12"), "21");
-  assert.equal(cell(sheets[2], "B13"), "21");
-  assert.equal(cell(sheets[2], "B17"), "23");
+  assert.equal(cell(sheets[2], "B12"), "21");
+  assert.equal(cell(sheets[2], "B16"), "23");
   assert.equal(cell(sheets[2], "E18"), "", "24件目は無い");
   assert.equal(cell(sheets[1], "A30"), "20");
   // 開いたとき選ばれているシートは1枚目だけ
