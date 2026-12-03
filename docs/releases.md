@@ -742,3 +742,32 @@ $ node --test
 **ローカル検品**：test 221件中220件合格（スキップ1件は既存）。管理画面から一括印刷を出力し、L6 が「FAX：0267-32-2935」、qlmanage で表示確認。
 **残り【要確認】**：返信先の電話をフリーダイヤル 0120-556-119 のままにするか。
 **リリース結果**：6b19663 を `202610oono` へ push。Vercel は success。`/`・`/properties`・`/property/283` は200、管理画面は307。
+
+---
+
+## 2026-12-03 モリシタ版の会員限定URL・管理画面の入口・スマホ改善の移植（15461f8）
+
+実行者：Claude（大野の指示）。設計は docs/設計宣言_会員限定URLと管理画面の入口.md。経過は docs/作業ログ_2026-12-03.md。
+
+| 日付 | 何を変えたか | 実行者 |
+|---|---|---|
+| 2026-12-03 | Vercel 本番に `ADMIN_ENTRY_PATH` を登録（値は .env.admin-entry。docs/exceptions.md） | Claude（大野の指示） |
+| 2026-12-03 | `prisma migrate deploy`（`20261203010000_add_user_login_id`：User.loginId 列の追加のみ） | Claude（大野の指示） |
+| 2026-12-03 | `scripts/set-admin-login-id.mjs` で管理者1件にログインIDを設定（値は .env.admin-entry） | Claude（大野の指示） |
+| 2026-12-03 | main（15461f8）を `202610oono` へ push。Vercel Production Ready（renoel-renewal-dve4275vr） | Claude（大野の指示） |
+| 2026-12-03 | `scripts/delete-member-data.mjs --execute --expect 2,2,6,0`。会員2・行動履歴2・問い合わせ2・送信ログ6を削除。控えは ~/Desktop/RENOEL_控え_20261203/ | Claude（大野の指示） |
+
+**利用者から見て変わったこと**：会員登録・会員ログイン・マイページが無くなり、/member は会員限定物件のお申し込みになった。
+会員限定物件は特別URL（/m/〈合言葉〉）を開いた端末だけに見える。/admin は404で、管理画面は入口の道の下だけ。物件写真は全枚数が並び、押すと拡大する。
+
+**⚠️ メール未設定**：本番に Resend の3項目（RESEND_API_KEY・MAIL_FROM_ADDRESS・MAIL_ADMIN_ADDRESS）が無い。
+申し込みと問い合わせはDBに保存しないため、設定するまで画面に「お電話でお問い合わせください」と出て受け付けられない（大野承知のうえで反映）。
+
+**本番の確認（実URL）**：`/`・`/properties`・`/property/283`・`/member`・`/showroom` は200。`/admin`・`/admin/login`・`/api/auth/signin`・`/api/auth/csrf`・`/mypage` は404。
+入口の道はログイン画面へ307。公開4ページのHTMLに「管理画面」「/admin」「ログイン」・入口の道が0件。
+写真20枚・押すと替わる・全画面が開く（1280px）。1280px・375px で横はみ出しなし。削除後の再計数は全0件・管理者1件。
+
+**未確認**：本番の管理画面へのログインと特別URLの発行（管理者のパスワードを Claude が持たないため、大野が行う）。メールの到達（未設定）。
+
+**戻し方**：Vercel の Instant Rollback で 6b19663 のデプロイへ戻す。loginId 列は旧コードが読まないため残してよい
+（消す場合 `DROP INDEX "User_loginId_key"; ALTER TABLE "User" DROP COLUMN "loginId";`）。削除したデータは控えのJSONから INSERT で戻す。
