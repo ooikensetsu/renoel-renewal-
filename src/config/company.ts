@@ -26,6 +26,8 @@ export const COMPANY = {
   businessHours: "10:00〜18:00（定休日：火曜・祝日）",
   /** コーポレートサイトURL */
   siteUrl: "https://usedrenovation.ooi-kensetsu.co.jp/",
+  /** 個人情報の取扱い（プライバシーポリシー）。コーポレートサイトで公開しているものを使う（2026-12-03 トップのフッターと同じURL） */
+  privacyUrl: "https://usedrenovation.ooi-kensetsu.co.jp/privacy_policy/",
 } as const;
 
 /**

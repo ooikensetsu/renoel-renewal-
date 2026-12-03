@@ -3,6 +3,7 @@ import { isBlankMark } from "@/lib/blank";
 import { getPublicPropertyById } from "@/app/actions/properties";
 import { COMPANY } from "@/config/company";
 import SiteImage from "@/components/SiteImage";
+import PropertyGallery from "./PropertyGallery";
 
 /**
  * C-03 / S-07：会員限定物件の秘匿をサーバー側へ移した。
@@ -111,11 +112,6 @@ export default async function PropertyDetailPage({
     .filter(([, value]) => !isBlankMark(value))
     .map(([label, value]) => ({ label, value: value as string }));
 
-  // 物件画像が1枚も登録されていない場合は、代わりの写真を当てない。
-  // 以前は第三者のGitHub Pages上の gallery.jpg を代替に使っていたが、
-  // その物件の写真ではないうえ、配信元が消滅している（config/siteImages.ts）。
-  const mainImage = property.images[0] ?? null;
-
   return (
     <>
 
@@ -139,26 +135,7 @@ export default async function PropertyDetailPage({
               <h1 style={{ fontSize: "2.4rem", lineHeight: "1.4", fontWeight: "bold" }}>{property.title}</h1>
             </div>
 
-            <div className="gallery">
-              <div className="gallery__main">
-                {mainImage ? (
-                  // eslint-disable-next-line @next/next/no-img-element -- 署名付きURLのため next/image は使わない
-                  <img src={mainImage} alt={property.title ?? "物件画像"} />
-                ) : (
-                  <div className="siteImage--empty" role="img" aria-label="この物件の画像は準備中です" />
-                )}
-              </div>
-              {property.images.length > 1 && (
-                <div className="gallery__thumbs">
-                  {property.images.slice(0, 4).map((src, i) => (
-                    <button key={src} aria-current={i === 0 ? "true" : undefined}>
-                      {/* eslint-disable-next-line @next/next/no-img-element -- 物件画像は外部CMS配信 */}
-                      <img src={src} alt="" />
-                    </button>
-                  ))}
-                </div>
-              )}
-            </div>
+            <PropertyGallery images={property.images} title={property.title ?? "物件"} />
 
             <div style={{ marginTop: "48px" }}>
               <h2 className="secTtl secTtl--left">

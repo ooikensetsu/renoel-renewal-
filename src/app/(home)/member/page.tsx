@@ -208,7 +208,15 @@ export default function MemberPage() {
                     <div className="fTerms">
                       <div className="fTerms__box">
                         <h4>プライバシーポリシー</h4>
-                        <p>ここにプライバシーポリシーの本文が入ります。</p>
+                        {/* 本文は会社のコーポレートサイトで公開しているものを案内する（2026-12-03・仮の文を差し替え） */}
+                        <p>
+                          お申し込みいただいた個人情報は、{COMPANY.legalName}のプライバシーポリシーに従って取り扱います。
+                        </p>
+                        <p>
+                          <a href={COMPANY.privacyUrl} target="_blank" rel="noopener noreferrer" className="fTerms__link">
+                            プライバシーポリシーを読む（別のページで開きます）
+                          </a>
+                        </p>
                       </div>
                       <label className="chk"><input type="checkbox" name="agree" value="1" required />個人情報の取扱いに同意する</label>
                     </div>

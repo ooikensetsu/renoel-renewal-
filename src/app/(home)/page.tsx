@@ -669,7 +669,7 @@ export default function HomePage() {
             <li><a href="https://usedrenovation.ooi-kensetsu.co.jp/akiya-support/">空き家管理サポート</a></li>
             <li><a href="https://usedrenovation.ooi-kensetsu.co.jp/faq/">よくあるご質問</a></li>
             <li><a href="https://www.ooi-kensetsu.co.jp/" target="_blank" rel="noopener">採用情報</a></li>
-            <li><a href="https://usedrenovation.ooi-kensetsu.co.jp/privacy_policy/">プライバシーポリシー</a></li>
+            <li><a href="${COMPANY.privacyUrl}">プライバシーポリシー</a></li>
             <li><a href="#">サイトマップ</a></li>
           </ul>
         </div>
@@ -693,7 +693,7 @@ export default function HomePage() {
 <a href="#header" id="pagetop" aria-label="ページ上部へ戻る">▲</a>
 
 <div id="cookieBar">
-  <p>当サイトでは利便性向上のためCookieを使用しています。ブラウザの設定からいつでも無効にできます。<a href="https://usedrenovation.ooi-kensetsu.co.jp/privacy_policy/">プライバシーポリシーはこちら</a></p>
+  <p>当サイトでは利便性向上のためCookieを使用しています。ブラウザの設定からいつでも無効にできます。<a href="${COMPANY.privacyUrl}">プライバシーポリシーはこちら</a></p>
   <button type="button" id="cookieOk">OK</button>
 </div>
 
