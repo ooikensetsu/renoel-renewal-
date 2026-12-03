@@ -186,6 +186,8 @@ model SystemSetting {
 model User {
   id            Int       @id @default(autoincrement())
   email         String    @unique
+  /// 管理画面の専用ログインID（2026-12-03）。メールアドレスとは別。scripts/set-admin-login-id.mjs で設定する
+  loginId       String?   @unique
   name          String?
   password      String?
   tel           String?

@@ -9,6 +9,7 @@ import { PROPERTY_FIELD_GROUPS, type FieldDef } from "@/config/propertyFields";
 import { AREAS } from "@/config/property";
 import { PROPERTY_TYPE_LABEL } from "@/config/property";
 import { DISCLOSURE_LEVEL_LABEL } from "@/config/security";
+import { useAdminUrl } from "@/components/AdminPathProvider";
 
 /** 入力欄の初期値。null と undefined は空文字にする。日付は YYYY-MM-DD にする。 */
 function initialValue(value: unknown, type: FieldDef["type"]): string {
@@ -50,6 +51,8 @@ export default function PropertyEditForm({
 }: {
   property?: Record<string, unknown>;
 }) {
+  // 管理画面のリンクは入口の道を付けて作る（2026-12-03）
+  const adminHref = useAdminUrl();
   const router = useRouter();
   const [saving, setSaving] = useState(false);
   const [message, setMessage] = useState<{ ok: boolean; text: string } | null>(null);
@@ -71,7 +74,7 @@ export default function PropertyEditForm({
       const res = await createProperty(formData);
       if (res.success) {
         // 画像の登録は物件詳細で行うため、登録した物件の画面へ移る
-        router.push(`/admin/properties/${res.id}`);
+        router.push(adminHref(`/admin/properties/${res.id}`));
         return;
       }
       setMessage({ ok: false, text: res.error || "登録できませんでした。" });

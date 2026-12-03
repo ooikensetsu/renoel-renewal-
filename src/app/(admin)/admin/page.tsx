@@ -5,6 +5,7 @@ import {
 } from "lucide-react";
 import { getDashboardSummary } from "@/app/actions/dashboard";
 import DisclosureBadge from "@/components/DisclosureBadge";
+import { adminUrl } from "@/lib/adminEntry";
 
 /**
  * 管理者ダッシュボード。
@@ -83,14 +84,14 @@ export default async function AdminDashboard() {
       key: "mail",
       icon: MailWarning,
       text: `送信に失敗したメールが ${n(d.mail.failed)} 件あります（相手に自動返信が届いていません）`,
-      href: "/admin/mail-logs",
+      href: adminUrl("/admin/mail-logs"),
       action: "メール送信ログへ",
     },
     d.properties.withoutImage > 0 && {
       key: "image",
       icon: ImageOff,
       text: `画像が1枚も登録されていない物件が ${n(d.properties.withoutImage)} 件あります`,
-      href: "/admin/properties",
+      href: adminUrl("/admin/properties"),
       action: "物件管理へ",
     },
   ].filter(Boolean) as {
@@ -155,7 +156,7 @@ export default async function AdminDashboard() {
           unit="件"
           icon={Building2}
           note={`一般公開 ${n(d.properties.publicCount)}件 ／ 会員限定 ${n(d.properties.membersOnly)}件 ／ 非表示 ${n(d.properties.hiddenCount)}件`}
-          href="/admin/properties"
+          href={adminUrl("/admin/properties")}
           tone="teal"
         />
       </div>
@@ -166,7 +167,7 @@ export default async function AdminDashboard() {
           <div className="px-6 py-4 border-b border-reno-line flex justify-between items-center">
             <h2 className="text-base font-bold text-ink font-mincho">最近更新した物件</h2>
             <Link
-              href="/admin/properties"
+              href={adminUrl("/admin/properties")}
               className="text-sm font-bold text-teal hover:underline whitespace-nowrap"
             >
               物件一覧へ
@@ -181,7 +182,7 @@ export default async function AdminDashboard() {
               {d.recentProperties.map((p) => (
                 <li key={p.id}>
                   <Link
-                    href={`/admin/properties/${p.id}`}
+                    href={adminUrl(`/admin/properties/${p.id}`)}
                     className="flex items-center gap-4 px-6 py-4 hover:bg-reno-bg transition-colors"
                   >
                     {/* 以前は全物件に Unsplash の同じ写真を出していた。実画像か「画像なし」を出す。 */}

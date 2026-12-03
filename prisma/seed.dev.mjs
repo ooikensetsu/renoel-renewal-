@@ -29,6 +29,7 @@ const DEV_PASSWORD = process.env.SEED_PASSWORD || ["dev", "password", "123"].joi
 const users = [
   {
     email: "admin@example.invalid",
+    loginId: "dev-admin",
     name: "開発 管理者",
     role: "ADMIN",
     memberType: "STORE",
@@ -125,7 +126,7 @@ async function main() {
   for (const u of users) {
     await prisma.user.upsert({
       where: { email: u.email },
-      update: { role: u.role, status: "ACTIVE", deletedAt: null },
+      update: { role: u.role, loginId: u.loginId ?? null, status: "ACTIVE", deletedAt: null },
       create: { ...u, password: hashed, status: "ACTIVE" },
     });
     console.log(`  会員: ${u.email} (${u.role})`);

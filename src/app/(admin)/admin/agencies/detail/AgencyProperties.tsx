@@ -6,6 +6,7 @@ import AdminPager from "@/components/AdminPager";
 import DisclosureBadge from "@/components/DisclosureBadge";
 import { paginate, ADMIN_DEFAULT_PER_PAGE } from "@/lib/pagination";
 import { PROPERTY_TYPE_LABEL } from "@/config/property";
+import { useAdminUrl } from "@/components/AdminPathProvider";
 
 type Row = {
   id: number;
@@ -19,6 +20,8 @@ type Row = {
 
 /** この会社の掲載物件。行から物件の編集画面へ進む。 */
 export default function AgencyProperties({ properties }: { properties: Row[] }) {
+  // 管理画面のリンクは入口の道を付けて作る（2026-12-03）
+  const adminHref = useAdminUrl();
   const [page, setPage] = useState(1);
   const [perPage, setPerPage] = useState(ADMIN_DEFAULT_PER_PAGE);
   const pager = paginate(properties.length, String(page), perPage);
@@ -50,7 +53,7 @@ export default function AgencyProperties({ properties }: { properties: Row[] }) 
                     <td className="px-4 py-2 tabular-nums whitespace-nowrap">{p.objMngNo}</td>
                     <td className="px-4 py-2 tabular-nums whitespace-nowrap">{p.listingCompanyNo ?? "—"}</td>
                     <td className="px-4 py-2">
-                      <Link href={`/admin/properties/${p.id}`} className="font-bold text-teal-hover! underline underline-offset-2 hover:no-underline">
+                      <Link href={adminHref(`/admin/properties/${p.id}`)} className="font-bold text-teal-hover! underline underline-offset-2 hover:no-underline">
                         {p.title}
                       </Link>
                     </td>

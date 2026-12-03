@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { getAuditLogs } from "@/app/actions/auditLogs";
 import { AUDIT_ACTIONS, AUDIT_GROUPS, AUDIT_TARGET_LABEL, isAuditAction } from "@/config/auditLog";
+import { adminUrl } from "@/lib/adminEntry";
 
 /**
  * 管理画面の操作履歴（2026-11-05 大野の指示）。
@@ -11,10 +12,11 @@ export const dynamic = "force-dynamic";
 
 type Search = { action?: string; actor?: string; targetType?: string; targetId?: string; page?: string };
 
-/** 対象を開くリンク。物件・取扱会社だけ詳細画面がある（会員の画面は 2026-12-03 に廃止）。 */
+/** 対象を開くリンク。物件・取扱会社だけ詳細画面がある。 */
 function targetHref(type: string | null, id: string): string | null {
-  if (type === "PROPERTY" && /^\d+$/.test(id)) return `/admin/properties/${id}`;
-  if (type === "AGENCY") return `/admin/agencies/detail?name=${encodeURIComponent(id)}`;
+  if (type === "PROPERTY" && /^\d+$/.test(id)) return adminUrl(`/admin/properties/${id}`);
+  // 会員の詳細画面は 2026-12-03 に廃止したので、会員の記録はリンクにしない
+  if (type === "AGENCY") return adminUrl(`/admin/agencies/detail?name=${encodeURIComponent(id)}`);
   return null;
 }
 
@@ -37,7 +39,7 @@ export default async function AdminAuditLogsPage({ searchParams }: { searchParam
     const q = new URLSearchParams();
     for (const [k, v] of Object.entries(sp)) if (v && k !== "page") q.set(k, v);
     q.set("page", String(p));
-    return `/admin/audit-logs?${q.toString()}`;
+    return adminUrl(`/admin/audit-logs?${q.toString()}`);
   };
 
   return (
@@ -91,7 +93,7 @@ export default async function AdminAuditLogsPage({ searchParams }: { searchParam
         <button type="submit" className="bg-ink text-white! font-bold text-sm rounded-lg px-5 py-2">
           絞り込む
         </button>
-        <Link href="/admin/audit-logs" className="text-sm font-bold text-reno-mute-dark underline">
+        <Link href={adminUrl("/admin/audit-logs")} className="text-sm font-bold text-reno-mute-dark underline">
           条件を外す
         </Link>
       </form>

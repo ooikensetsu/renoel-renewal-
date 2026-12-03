@@ -22,7 +22,7 @@ GAS WebApp：該当なし（Next.js / Vercel 構成）
 変更点マップ：docs/変更点マップ.md
 停止スイッチ：Supabase の SystemSetting で key='MAIL_SENDING_ENABLED' を 'false' → 全メール送信が即時停止
 　　　　　　　　（デプロイ不要）。予備：環境変数 MAIL_SENDING_DISABLED=true
-送信結果の確認：管理画面 /admin/mail-logs（MailLog テーブル）。「失敗」が出ている間は自動返信が届いていない
+送信結果の確認：管理画面〈入口〉/mail-logs（MailLog テーブル。内部の道は /admin/mail-logs）。「失敗」が出ている間は自動返信が届いていない
 ```
 
 ## 固有の注意（過去に事故った箇所）

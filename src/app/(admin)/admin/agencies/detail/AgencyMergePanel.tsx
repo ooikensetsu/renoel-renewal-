@@ -5,6 +5,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { Search, X } from "lucide-react";
 import { deleteAgencyAlias, mergeAgencies, previewAgencyMerge } from "@/app/actions/agencies";
+import { useAdminUrl } from "@/components/AdminPathProvider";
 
 type Company = { name: string; propertyCount: number };
 type Preview =
@@ -25,6 +26,8 @@ export default function AgencyMergePanel({
   others: Company[];
   aliases: string[];
 }) {
+  // 管理画面のリンクは入口の道を付けて作る（2026-12-03）
+  const adminHref = useAdminUrl();
   const router = useRouter();
   const [selected, setSelected] = useState<Set<string>>(new Set());
   const [keyword, setKeyword] = useState("");
@@ -85,7 +88,7 @@ export default function AgencyMergePanel({
       <input type="checkbox" checked={selected.has(c.name)} onChange={() => toggle(c.name)} className="w-4 h-4" />
       <span className="font-bold text-ink">{c.name}</span>
       <span className="text-reno-mute-dark tabular-nums">{c.propertyCount}件</span>
-      <Link href={`/admin/agencies/detail?name=${encodeURIComponent(c.name)}`}
+      <Link href={adminHref(`/admin/agencies/detail?name=${encodeURIComponent(c.name)}`)}
         className="text-xs text-teal-hover! underline underline-offset-2">開く</Link>
     </label>
   );
@@ -136,7 +139,7 @@ export default function AgencyMergePanel({
                 {c.properties.map((p, i) => (
                   <span key={p.id}>
                     {i > 0 && "、"}
-                    <Link href={`/admin/properties/${p.id}`} className="text-teal-hover! underline">ID {p.id}</Link> {p.label}
+                    <Link href={adminHref(`/admin/properties/${p.id}`)} className="text-teal-hover! underline">ID {p.id}</Link> {p.label}
                   </span>
                 ))}
               </li>

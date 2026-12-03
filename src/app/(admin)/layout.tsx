@@ -3,7 +3,8 @@ import "./admin.css";
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { requireAdmin } from "@/lib/auth";
-import { signInPath } from "@/lib/authPaths";
+import { adminEntry, adminUrl } from "@/lib/adminEntry";
+import { AdminPathProvider } from "@/components/AdminPathProvider";
 import AdminNav from "./AdminNav";
 
 // 管理画面配下は毎回サーバー側で権限を確認する（キャッシュさせない）。
@@ -19,18 +20,19 @@ export default async function AdminLayout({
   // 個別に requireAdmin() を呼んでいる（画面を通らない直接呼び出しがあるため）。
   const auth = await requireAdmin();
   if (!auth.ok) {
-    // ログイン後に管理画面へ戻す。戻り先を渡さないと NextAuth はトップへ戻す（signInPath 参照）。
-    redirect(auth.reason === "UNAUTHENTICATED" ? signInPath("/admin") : "/");
+    // 未ログインは入口の道の下のログイン画面へ。管理者以外のセッションはトップへ（2026-12-03）
+    redirect(auth.reason === "UNAUTHENTICATED" ? adminUrl("/admin/login") : "/");
   }
 
   return (
     // admin-root：管理画面だけ Tailwind の寸法を px で解決させる（admin.css を参照）。
     // これが無いと html の font-size: 62.5% を受けて全ての寸法が 62.5% に縮む。
+    <AdminPathProvider entry={adminEntry()}>
     <div className="admin-root flex min-h-screen bg-reno-bg text-ink">
       {/* ---------------- サイドバー ---------------- */}
       <aside className="w-64 bg-ink text-white flex flex-col fixed h-full z-20">
         <div className="px-6 py-7">
-          <Link href="/admin" className="flex flex-col">
+          <Link href={adminUrl("/admin")} className="flex flex-col">
             <span className="text-2xl font-black tracking-tighter leading-none">
               RENO<span className="text-pink">ADMIN</span>
             </span>
@@ -64,5 +66,6 @@ export default async function AdminLayout({
         <main className="p-6 xl:p-10 flex-grow min-w-0">{children}</main>
       </div>
     </div>
+    </AdminPathProvider>
   );
 }

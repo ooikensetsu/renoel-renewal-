@@ -1,6 +1,7 @@
 import { ArrowLeft } from "lucide-react";
 import Link from "next/link";
 import PropertyEditForm from "../[id]/PropertyEditForm";
+import { adminUrl } from "@/lib/adminEntry";
 
 /**
  * 物件の手動登録（2026-10-08 大野の指示）。
@@ -11,7 +12,7 @@ export default function PropertyCreatePage() {
   return (
     <div className="max-w-5xl mx-auto space-y-8">
       <Link
-        href="/admin/properties"
+        href={adminUrl("/admin/properties")}
         className="text-sm font-bold text-reno-mute-dark flex items-center gap-2 hover:text-ink transition-colors"
       >
         <ArrowLeft size={18} />

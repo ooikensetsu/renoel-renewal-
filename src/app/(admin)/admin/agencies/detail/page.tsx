@@ -4,6 +4,7 @@ import { getAgencyDetail } from "@/app/actions/agencies";
 import AgencyInfoForm from "./AgencyInfoForm";
 import AgencyMergePanel from "./AgencyMergePanel";
 import AgencyProperties from "./AgencyProperties";
+import { adminUrl } from "@/lib/adminEntry";
 
 /**
  * 取扱会社の詳細（2026-10-22）。会社情報の編集・表記ゆれの統合・掲載物件の一覧。
@@ -16,7 +17,7 @@ export default async function AgencyDetailPage({ searchParams }: { searchParams:
   const res = await getAgencyDetail(name ?? "");
 
   const back = (
-    <Link href="/admin/agencies" className="text-sm font-bold text-reno-mute-dark flex items-center gap-2 hover:text-ink">
+    <Link href={adminUrl("/admin/agencies")} className="text-sm font-bold text-reno-mute-dark flex items-center gap-2 hover:text-ink">
       <ArrowLeft size={18} />
       取扱会社の一覧へ戻る
     </Link>
@@ -42,7 +43,7 @@ export default async function AgencyDetailPage({ searchParams }: { searchParams:
           </p>
         </div>
         <Link
-          href={`/admin/properties?agency=${encodeURIComponent(agency.name)}`}
+          href={adminUrl(`/admin/properties?agency=${encodeURIComponent(agency.name)}`)}
           className="px-4 py-2 rounded-xl border border-reno-line bg-white text-sm font-bold text-ink hover:bg-reno-bg flex items-center gap-2"
         >
           <Building2 size={16} />

@@ -14,6 +14,7 @@ import {
   saveListState,
   type AgencyListFilter,
 } from "@/lib/adminListState";
+import { useAdminUrl } from "@/components/AdminPathProvider";
 
 type Tab = AgencyListFilter["tab"];
 const subscribeNothing = () => () => {};
@@ -21,6 +22,8 @@ const TAB_LABEL: Record<Tab, string> = { all: "すべて", variants: "表記ゆ�
 
 /** 取扱会社の一覧。並びは確認依頼書と同じ50音順。 */
 export default function AgencyListTable({ rows }: { rows: AgencyListRow[] }) {
+  // 管理画面のリンクは入口の道を付けて作る（2026-12-03）
+  const adminHref = useAdminUrl();
   // 詳細から戻ったときに元のタブ・検索語・ページへ戻す（物件管理・会員管理と同じ・2026-10-29）。
   // 保存した値を初期値として読む。サーバーでは読めず既定値になるため、表はブラウザーで描くまで出さない
   // （出すとサーバーの描画とずれる）。
@@ -109,7 +112,7 @@ export default function AgencyListTable({ rows }: { rows: AgencyListRow[] }) {
               <tr key={row.name} className="border-t border-reno-line">
                 <td className="px-4 py-2">
                   <Link
-                    href={`/admin/agencies/detail?name=${encodeURIComponent(row.name)}`}
+                    href={adminHref(`/admin/agencies/detail?name=${encodeURIComponent(row.name)}`)}
                     className="font-bold text-teal-hover! underline underline-offset-2 hover:no-underline"
                   >
                     {row.name}

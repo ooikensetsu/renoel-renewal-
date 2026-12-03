@@ -8,7 +8,7 @@
 
 // 相対パス＋拡張子つきで書くのは、node の標準テストランナーから読めるようにするため
 // （tsconfig の allowImportingTsExtensions。src/lib/loan.test.ts と同じ理由）。
-import { COMPANY, MAIL_FROM, SITE_ORIGIN, MAIL_SIGNATURE } from "../config/company.ts";
+import { COMPANY, MAIL_FROM, MAIL_SIGNATURE } from "../config/company.ts";
 
 /** 送信の種類。MailLog.kind としてそのまま保存する。 */
 export const MAIL_KIND = {
@@ -126,9 +126,8 @@ export function buildApplicationAdminMail(data: {
 ${applicationTable(data.rows)}
 --------------------------------------------------
 
-▼ 専用URLの送信（管理画面）
-${SITE_ORIGIN}/admin/member-access
-
+専用URLは、管理画面の「特別URL」から送ってください。
+（管理画面のURLは、転送されても困らないようにこのメールに載せていません）
 このメールはシステムが自動送信しています。`,
     reply_to: headerSafe(data.email),
   };

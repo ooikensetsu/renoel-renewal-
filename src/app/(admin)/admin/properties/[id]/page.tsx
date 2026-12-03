@@ -6,6 +6,7 @@ import PropertyImages from "./PropertyImages";
 import PropertyConfirmationPanel from "./PropertyConfirmationPanel";
 import DisclosureBadge from "@/components/DisclosureBadge";
 import { isStorageConfigured } from "@/lib/storage";
+import { adminUrl } from "@/lib/adminEntry";
 
 /**
  * 管理画面の物件詳細。
@@ -28,7 +29,7 @@ export default async function PropertyAdminDetail({
     return (
       <div className="max-w-3xl mx-auto space-y-6">
         <Link
-          href="/admin/properties"
+          href={adminUrl("/admin/properties")}
           className="text-sm font-bold text-reno-mute-dark flex items-center gap-2 hover:text-ink"
         >
           <ArrowLeft size={18} />
@@ -47,7 +48,7 @@ export default async function PropertyAdminDetail({
     <div className="max-w-5xl mx-auto space-y-8">
       <div className="flex justify-between items-center">
         <Link
-          href="/admin/properties"
+          href={adminUrl("/admin/properties")}
           className="text-sm font-bold text-reno-mute-dark flex items-center gap-2 hover:text-ink transition-colors"
         >
           <ArrowLeft size={18} />

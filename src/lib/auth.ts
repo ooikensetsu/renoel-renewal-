@@ -14,6 +14,7 @@ import {
 } from "@/config/security";
 import { checkRateLimit, clearRateLimit, clientIp } from "@/lib/rateLimit";
 import { recordAudit } from "@/lib/auditLog";
+import { adminUrl } from "@/lib/adminEntry";
 
 /**
  * S-12：メールアドレスの登録有無を「応答時間の差」で推測されないための当て馬。
@@ -77,12 +78,14 @@ export const authOptions: NextAuthOptions = {
   providers: [
     CredentialsProvider({
       name: "Credentials",
+      // 2026-12-03：メールアドレスではなく専用のログインIDで照合する（大野の決定）
       credentials: {
-        email: { label: "Email", type: "text" },
-        password: { label: "Password", type: "password" },
+        loginId: { label: "ログインID", type: "text" },
+        password: { label: "パスワード", type: "password" },
       },
       async authorize(credentials) {
-        if (!credentials?.email || !credentials?.password) {
+        const loginId = credentials?.loginId?.trim();
+        if (!loginId || !credentials?.password) {
           return null;
         }
 
@@ -95,7 +98,7 @@ export const authOptions: NextAuthOptions = {
         }
 
         const user = await prisma.user.findUnique({
-          where: { email: credentials.email },
+          where: { loginId },
         });
 
         // 退会済み・停止中・パスワード未設定は認証対象にしない。
@@ -203,6 +206,11 @@ export const authOptions: NextAuthOptions = {
       }
       return session;
     },
+  },
+  // 既定の英語のログイン画面は使わない。自前のログイン画面は入口の道の下にある（2026-12-03）
+  pages: {
+    signIn: adminUrl("/admin/login"),
+    error: adminUrl("/admin/login"),
   },
   secret,
 };

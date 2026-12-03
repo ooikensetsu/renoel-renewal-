@@ -61,6 +61,7 @@ import {
   type IncomingProperty,
 } from "@/app/actions/properties";
 import { recordAdminExport } from "@/app/actions/auditLogs";
+import { useAdminUrl } from "@/components/AdminPathProvider";
 
 type PropertyRow = {
   id: number;
@@ -118,6 +119,8 @@ function levelChangeText(diff: DiffResult): string | null {
 }
 
 export default function PropertyManagement() {
+  // 管理画面のリンクは入口の道を付けて作る（2026-12-03）
+  const adminHref = useAdminUrl();
   const [properties, setProperties] = useState<PropertyRow[]>([]);
   // 取扱会社名 → 読み。確認依頼書を50音順に並べるために使う（/admin/agency-readings で登録）
   const [agencyReadings, setAgencyReadings] = useState<ReadonlyMap<string, string>>(new Map());
@@ -531,7 +534,7 @@ export default function PropertyManagement() {
           {/* 2026-10-08 手動登録の画面を作り、撤去していた「物件を登録」を戻した */}
           {/* text-white! の「!」は globals.css の a { color: inherit } に負けないため（無いと黒地に黒文字になる） */}
           <Link
-            href="/admin/properties/new"
+            href={adminHref("/admin/properties/new")}
             className="bg-ink text-white! px-4 py-2.5 rounded-xl flex items-center gap-2 text-sm font-bold hover:opacity-90 transition-opacity"
           >
             <Plus size={18} /> 物件を登録
@@ -791,7 +794,7 @@ export default function PropertyManagement() {
                         )}
                         <div className="min-w-0">
                           <Link
-                            href={`/admin/properties/${prop.id}`}
+                            href={adminHref(`/admin/properties/${prop.id}`)}
                             className="font-bold text-ink hover:text-teal transition-colors line-clamp-2"
                           >
                             {prop.title}
@@ -847,7 +850,7 @@ export default function PropertyManagement() {
                           一覧は「編集」だけにして横幅を空けている。 */}
                       <div className="flex justify-end">
                         <Link
-                          href={`/admin/properties/${prop.id}`}
+                          href={adminHref(`/admin/properties/${prop.id}`)}
                           className="px-3 py-2 rounded-lg border border-reno-line text-ink hover:bg-reno-bg transition-colors flex items-center gap-1.5 text-sm font-bold whitespace-nowrap"
                         >
                           <Pencil size={16} />
