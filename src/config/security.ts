@@ -62,8 +62,12 @@ export const RATE_LIMITS = {
   inquiryByIp: { limit: 5, windowSeconds: 10 * 60 },
   /** 物件問い合わせ：宛先メール単位（同じ相手を狙った爆撃の抑止）。 */
   inquiryByRecipient: { limit: 3, windowSeconds: 60 * 60 },
-  /** 会員登録：送信元IP単位。 */
-  registrationByIp: { limit: 5, windowSeconds: 60 * 60 },
+  /** 会員限定物件の申し込み：IP単位。自動返信メールの増幅を防ぐ（2026-12-03） */
+  applicationPerIp: { limit: 5, windowSeconds: 60 * 60 * 24 },
+  /** 会員限定物件の申し込み：宛先メール単位（バケットにはアドレスの指紋だけを入れる） */
+  applicationPerEmail: { limit: 3, windowSeconds: 60 * 60 * 24 },
+  /** 特別URLを開く：IP単位。合言葉の総当たりを遅くする（正誤を問わず数える） */
+  memberUrlPerIp: { limit: 30, windowSeconds: 60 * 60 },
   /**
    * S-12：ログイン試行：送信元IP単位。
    *
@@ -136,3 +140,29 @@ export const SITE_VISIBLE_LEVELS: readonly DisclosureLevel[] = [
 export const SITE_VISIBLE_WHERE = {
   disclosureLevel: { in: [...SITE_VISIBLE_LEVELS] },
 };
+
+/**
+ * 会員限定物件の特別URL（2026-12-03 会員登録を廃止して置き換え）。
+ * 申し込んだ人には /m/〈合言葉〉 を渡す。開いた端末にクッキーを置き、以後は会員限定物件が見える。
+ * 合言葉は SystemSetting に1件だけ置き、管理画面で更新すると古いURLとクッキーは無効になる。
+ * 設計は docs/設計宣言_会員限定URL.md。
+ */
+export const MEMBER_ACCESS = {
+  /** 合言葉を置く SystemSetting の key */
+  settingKey: "MEMBER_ACCESS_TOKEN",
+  /** 端末に置くクッキーの名前。値は合言葉そのものではなく、合言葉の署名 */
+  cookieName: "member_access",
+  /** 特別URLの頭。/m/〈合言葉〉 */
+  pathPrefix: "/m/",
+  /** 合言葉の乱数のバイト数（24バイト＝192ビット。総当たりで当たらない長さ） */
+  tokenBytes: 24,
+  /** クッキーの有効日数。月1回の更新より長くし、更新で切れるようにする */
+  cookieMaxAgeSeconds: 60 * 60 * 24 * 45,
+  /** 特別URLを開いた後に移る画面 */
+  landingPath: "/properties",
+} as const;
+
+/** 一斉送信：Resend の一括送信APIが1回に受け付ける通数の上限 */
+export const MEMBER_MAIL_BATCH_SIZE = 100;
+/** 一斉送信：1回の操作で送れる宛先の上限。誤って大きなCSVを入れたときの歯止め */
+export const MEMBER_MAIL_MAX_RECIPIENTS = 1000;

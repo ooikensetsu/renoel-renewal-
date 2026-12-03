@@ -19,17 +19,21 @@ import { MAIL_ADMIN_ADDRESS, MAIL_FROM } from "@/config/company";
 import { isMailSendingEnabled } from "@/lib/killSwitch";
 import {
   MAIL_KIND,
-  buildRegistrationMail,
-  buildRegistrationAdminMail,
+  buildApplicationMail,
+  buildApplicationAdminMail,
+  buildMemberAccessMail,
   buildInquiryMail,
   buildInquiryAdminMail,
   summarizeResendError,
+  mailLogRecipient,
   REASON_MAX_LENGTH,
   type MailKind,
   type MailPayload,
 } from "@/lib/mailPayload";
 
 const RESEND_ENDPOINT = "https://api.resend.com/emails";
+/** 一括送信の口。1回に最大100通、各通は別々の宛先（2026-12-03） */
+const RESEND_BATCH_ENDPOINT = "https://api.resend.com/emails/batch";
 
 /** 送信の待ち時間の上限。問い合わせ画面がここで固まらないようにする。 */
 const TIMEOUT_MS = 10_000;
@@ -50,7 +54,7 @@ export type MailResult =
 
 /**
  * 送信の結果を記録する。
- * ここが失敗しても本来の処理（会員登録・問い合わせの受付）は止めない。
+ * ここが失敗しても本来の処理（申し込み・問い合わせの受付）は止めない。
  * S-09：本文と入力値は保存しない。保存するのは宛先・件名・状態・失敗理由まで。
  */
 async function recordMailLog(params: {
@@ -65,6 +69,7 @@ async function recordMailLog(params: {
     await prisma.mailLog.create({
       data: {
         kind: params.kind,
+        // 2026-12-03：お客様宛は宛先を書かない（呼び出し側が mailLogRecipient で整えて渡す）
         to: params.to,
         subject: params.subject,
         status: params.status,
@@ -82,7 +87,7 @@ async function recordMailLog(params: {
 async function skip(kind: MailKind, payload: MailPayload, reason: string): Promise<MailResult> {
   await recordMailLog({
     kind,
-    to: payload.to.join(", "),
+    to: mailLogRecipient(kind, payload.to),
     subject: payload.subject,
     status: MAIL_STATUS.SKIPPED,
     reason,
@@ -95,7 +100,7 @@ async function fail(kind: MailKind, payload: MailPayload, reason: string): Promi
   console.error(`メール送信に失敗しました（${kind}）: ${reason}`);
   await recordMailLog({
     kind,
-    to: payload.to.join(", "),
+    to: mailLogRecipient(kind, payload.to),
     subject: payload.subject,
     status: MAIL_STATUS.FAILED,
     reason,
@@ -105,7 +110,7 @@ async function fail(kind: MailKind, payload: MailPayload, reason: string): Promi
 
 /**
  * 実際に1通送る。全ての送信関数はここを通る。
- * 例外は投げない。呼び出し側（会員登録・問い合わせ）は、メールが送れなくても
+ * 例外は投げない。呼び出し側（申し込み・問い合わせ）は、メールが送れなくても
  * 本来の受付そのものは成功として扱うため。
  */
 async function deliver(kind: MailKind, payload: MailPayload): Promise<MailResult> {
@@ -178,7 +183,7 @@ async function deliver(kind: MailKind, payload: MailPayload): Promise<MailResult
 
   await recordMailLog({
     kind,
-    to: payload.to.join(", "),
+    to: mailLogRecipient(kind, payload.to),
     subject: payload.subject,
     status: MAIL_STATUS.SENT,
     providerId,
@@ -187,26 +192,92 @@ async function deliver(kind: MailKind, payload: MailPayload): Promise<MailResult
   return { ok: true, providerId };
 }
 
-/** 会員登録の完了メール（本人宛）。 */
-export async function sendRegistrationEmail(data: {
+type ApplicationNotice = {
   name: string;
   email: string;
-  tel: string;
-}): Promise<MailResult> {
-  return deliver(MAIL_KIND.REGISTRATION, buildRegistrationMail(data));
+  rows: readonly (readonly [string, string])[];
+};
+
+/** 会員限定物件の申し込みの受付控え（本人宛）。 */
+export async function sendApplicationEmail(data: ApplicationNotice): Promise<MailResult> {
+  return deliver(MAIL_KIND.APPLICATION, buildApplicationMail(data));
 }
 
-/** 新規入会の通知メール（管理者宛）。宛先が未設定なら送らない。 */
-export async function sendRegistrationAdminNotice(data: {
-  name: string;
-  email: string;
-  tel: string;
-}): Promise<MailResult> {
-  const payload = buildRegistrationAdminMail({ ...data, adminAddress: MAIL_ADMIN_ADDRESS });
+/** 会員限定物件の申し込みの着信通知（管理者宛）。宛先が未設定なら送らない。 */
+export async function sendApplicationAdminNotice(data: ApplicationNotice): Promise<MailResult> {
+  const payload = buildApplicationAdminMail({ ...data, adminAddress: MAIL_ADMIN_ADDRESS });
   if (!MAIL_ADMIN_ADDRESS) {
-    return skip(MAIL_KIND.REGISTRATION_ADMIN, payload, "MAIL_ADMIN_ADDRESS が未設定です");
+    return skip(MAIL_KIND.APPLICATION_ADMIN, payload, "MAIL_ADMIN_ADDRESS が未設定です");
   }
-  return deliver(MAIL_KIND.REGISTRATION_ADMIN, payload);
+  return deliver(MAIL_KIND.APPLICATION_ADMIN, payload);
+}
+
+export type BatchResult =
+  | { ok: true; sent: number }
+  | { ok: false; sent: number; reason: string };
+
+/**
+ * 特別URLの案内を、宛先ごとに1通ずつ、最大100通まとめて送る（2026-12-03）。
+ * 呼び出し側が100件以下に切って渡す。宛先は送信ログに書かず、件数だけ書く。
+ * idempotencyKey が同じ送信は Resend 側で二重に送られない（D-18：押し直し対策）。
+ */
+export async function sendMemberAccessBatch(
+  emails: readonly string[],
+  url: string,
+  idempotencyKey: string
+): Promise<BatchResult> {
+  const kind = MAIL_KIND.MEMBER_ACCESS;
+  const payloads = emails.map((email) => buildMemberAccessMail({ email, url }));
+  const summary = { to: payloads.flatMap((p) => p.to), subject: payloads[0]?.subject ?? "", text: "", from: "" };
+  if (payloads.length === 0) return { ok: true, sent: 0 };
+
+  if (!(await isMailSendingEnabled())) {
+    const result = await skip(kind, summary, "停止スイッチが入っているため送信しませんでした");
+    return { ok: false, sent: 0, reason: result.ok ? "" : result.reason };
+  }
+  const apiKey = (process.env.RESEND_API_KEY || "").trim();
+  if (!apiKey) {
+    await fail(kind, summary, "RESEND_API_KEY が未設定です");
+    return { ok: false, sent: 0, reason: "RESEND_API_KEY が未設定です" };
+  }
+
+  let response: Response;
+  try {
+    response = await fetch(RESEND_BATCH_ENDPOINT, {
+      method: "POST",
+      headers: {
+        Authorization: `Bearer ${apiKey}`,
+        "Content-Type": "application/json",
+        "Idempotency-Key": idempotencyKey,
+      },
+      body: JSON.stringify(payloads),
+      signal: AbortSignal.timeout(TIMEOUT_MS * 3),
+    });
+  } catch (error) {
+    const reason = `Resend へ接続できませんでした: ${error instanceof Error ? error.name : "unknown"}`;
+    await fail(kind, summary, reason);
+    return { ok: false, sent: 0, reason };
+  }
+
+  let body: unknown = null;
+  try {
+    body = await response.json();
+  } catch {
+    // 応答がJSONでないこともある。その場合は本文なしとして扱う。
+  }
+  if (!response.ok) {
+    const reason = summarizeResendError(response.status, body);
+    await fail(kind, summary, reason);
+    return { ok: false, sent: 0, reason };
+  }
+
+  await recordMailLog({
+    kind,
+    to: mailLogRecipient(kind, summary.to),
+    subject: summary.subject,
+    status: MAIL_STATUS.SENT,
+  });
+  return { ok: true, sent: payloads.length };
 }
 
 /** 物件へのお問い合わせ受付メール（本人宛）。 */
@@ -227,7 +298,6 @@ export async function sendInquiryAdminNotice(data: {
   tel: string;
   message: string;
   propertyTitle: string;
-  inquiryId: number;
   propertyObjMngNo?: string | null;
 }): Promise<MailResult> {
   const payload = buildInquiryAdminMail({ ...data, adminAddress: MAIL_ADMIN_ADDRESS });

@@ -665,7 +665,7 @@ select:not(.admin-root select) { min-width: 150px; }
 .lockNote a { color: var(--c-teal); text-decoration: underline; }
 .propCard--locked .propCard__thumb img { filter: blur(6px) brightness(.9); transform: scale(1.08); }
 .propCard--locked .propCard__thumb::after {
-  content: "会員登録で公開";
+  content: "お申し込みで公開";
   position: absolute; inset: 0;
   display: flex; align-items: center; justify-content: center;
   font-family: var(--f-gothic); font-size: 1.3rem; letter-spacing: .08em;

@@ -12,15 +12,32 @@ import { COMPANY, MAIL_FROM, SITE_ORIGIN, MAIL_SIGNATURE } from "../config/compa
 
 /** 送信の種類。MailLog.kind としてそのまま保存する。 */
 export const MAIL_KIND = {
-  /** 会員登録の完了通知（本人宛） */
-  REGISTRATION: "REGISTRATION",
-  /** 会員登録の入会通知（管理者宛） */
-  REGISTRATION_ADMIN: "REGISTRATION_ADMIN",
+  /** 会員限定物件の申し込みの受付控え（本人宛。2026-12-03） */
+  APPLICATION: "APPLICATION",
+  /** 会員限定物件の申し込みの着信通知（管理者宛。2026-12-03） */
+  APPLICATION_ADMIN: "APPLICATION_ADMIN",
+  /** 特別URLの案内（本人宛。一斉送信・個別送信。2026-12-03） */
+  MEMBER_ACCESS: "MEMBER_ACCESS",
   /** 問い合わせの受付控え（本人宛） */
   INQUIRY: "INQUIRY",
   /** 問い合わせの着信通知（管理者宛） */
   INQUIRY_ADMIN: "INQUIRY_ADMIN",
 } as const;
+
+/**
+ * お客様宛の種類。送信ログ（MailLog）に宛先を書かない（2026-12-03：顧客情報を保存しない）。
+ * 管理者宛は自社のアドレスなので従来どおり書く。
+ */
+export const CUSTOMER_MAIL_KINDS: ReadonlySet<string> = new Set([
+  MAIL_KIND.APPLICATION,
+  MAIL_KIND.MEMBER_ACCESS,
+  MAIL_KIND.INQUIRY,
+]);
+
+/** 送信ログの宛先欄に書く値。お客様宛は件数だけにする */
+export function mailLogRecipient(kind: string, to: readonly string[]): string {
+  return CUSTOMER_MAIL_KINDS.has(kind) ? `お客様宛 ${to.length}件（宛先は記録しない）` : to.join(", ");
+}
 
 export type MailKind = (typeof MAIL_KIND)[keyof typeof MAIL_KIND];
 
@@ -58,68 +75,82 @@ export function formatFrom(): string {
   return `"${safeName}" <${MAIL_FROM.address}>`;
 }
 
-/** 会員登録の完了メール（本人宛）。 */
-export function buildRegistrationMail(data: {
+/** 申し込み内容の表（本人宛・管理者宛で共通） */
+function applicationTable(rows: readonly (readonly [string, string])[]): string {
+  return rows.map(([label, value]) => `${label}: ${value}`).join("\n");
+}
+
+/** 会員限定物件の申し込みの受付控え（本人宛）。特別URLは担当者が別に送る */
+export function buildApplicationMail(data: {
   name: string;
   email: string;
-  tel: string;
+  rows: readonly (readonly [string, string])[];
 }): MailPayload {
   return {
     from: formatFrom(),
     to: [headerSafe(data.email)],
-    subject: `【${COMPANY.shortName}】無料会員登録が完了しました`,
+    subject: `【${COMPANY.shortName}】会員限定物件のお申し込みを承りました`,
     text: `${data.name} 様
 
-中古住宅×リノベーション RENOEL の無料会員にご登録いただき、誠にありがとうございます。
-以下の内容で登録が完了いたしました。
+${COMPANY.brandName} です。
+会員限定物件の閲覧のお申し込みを承りました。
+担当者より、会員限定物件をご覧いただける専用URLをメールでお送りします。
+今しばらくお待ちください。
 
-■ 登録内容の控え
+■ お申し込み内容の控え
 --------------------------------------------------
-お名前: ${data.name} 様
-ログインID(メールアドレス): ${data.email}
-お電話番号: ${data.tel || "未登録"}
+${applicationTable(data.rows)}
 --------------------------------------------------
-
-※ セキュリティの観点から、パスワードは記載しておりません。
-ご自身で設定されたパスワードを用いて、以下のURLよりマイページへログインいただけます。
-
-▼ マイページ（ログイン）
-${SITE_ORIGIN}/mypage
-
-ご希望条件に合った物件情報の提供や、会員限定の非公開物件の閲覧などをぜひご活用ください。
 
 ${MAIL_SIGNATURE}`,
   };
 }
 
-/**
- * 会員登録の通知メール（管理者宛）。
- * 返信先を入会者にしておくことで、管理者が受信箱からそのまま返信できる。
- */
-export function buildRegistrationAdminMail(data: {
+/** 会員限定物件の申し込みの着信通知（管理者宛）。返信先を申込者にする */
+export function buildApplicationAdminMail(data: {
   name: string;
   email: string;
-  tel: string;
+  rows: readonly (readonly [string, string])[];
   adminAddress: string;
 }): MailPayload {
   return {
     from: formatFrom(),
     to: [headerSafe(data.adminAddress)],
-    subject: `【${COMPANY.shortName}】新規会員登録がありました（${headerSafe(data.name)}）`,
-    text: `新しい会員登録がありました。
+    // 件名は送信ログ（MailLog）に残るため、氏名を入れない（顧客情報を保存しない）
+    subject: `【${COMPANY.shortName}】会員限定物件の申し込みがありました`,
+    text: `会員限定物件の閲覧の申し込みがありました。
+申し込み内容はサーバーに保存していません。このメールが唯一の記録です。
 
-■ 登録内容
+■ 申し込み内容
 --------------------------------------------------
-お名前: ${data.name}
-メールアドレス: ${data.email}
-お電話番号: ${data.tel || "未登録"}
+${applicationTable(data.rows)}
 --------------------------------------------------
 
-▼ 会員管理
-${SITE_ORIGIN}/admin/users
+▼ 専用URLの送信（管理画面）
+${SITE_ORIGIN}/admin/member-access
 
 このメールはシステムが自動送信しています。`,
     reply_to: headerSafe(data.email),
+  };
+}
+
+/** 特別URLの案内（本人宛）。一斉送信でも1通に宛先1件で送る */
+export function buildMemberAccessMail(data: { email: string; url: string }): MailPayload {
+  return {
+    from: formatFrom(),
+    to: [headerSafe(data.email)],
+    subject: `【${COMPANY.shortName}】会員限定物件の専用URLのご案内`,
+    text: `${COMPANY.brandName} です。
+会員限定物件をご覧いただける専用URLをお送りします。
+
+▼ 専用URL
+${data.url}
+
+・このURLを開いた端末とブラウザーで、会員限定物件をご覧いただけます。
+・URLは毎月新しくなります。新しいURLは改めてお送りします。
+・ほかの方への転送はお控えください。
+
+${MAIL_SIGNATURE}`,
   };
 }
 
@@ -163,7 +194,6 @@ export function buildInquiryAdminMail(data: {
   tel: string;
   message: string;
   propertyTitle: string;
-  inquiryId: number;
   adminAddress: string;
   /** 物件管理番号（athome の番号）。一般の問い合わせでは空 */
   propertyObjMngNo?: string | null;
@@ -174,7 +204,7 @@ export function buildInquiryAdminMail(data: {
     subject: `【${COMPANY.shortName}】物件へのお問い合わせが届きました（${headerSafe(data.propertyTitle)}）`,
     text: `Webサイトからお問い合わせが届きました。
 
-■ お問い合わせ内容（受付番号: ${data.inquiryId}）
+■ お問い合わせ内容
 --------------------------------------------------
 【対象物件】 ${data.propertyTitle}${data.propertyObjMngNo ? `\n【物件管理番号】 ${data.propertyObjMngNo}` : ""}
 【お名前】 ${data.name}
@@ -185,9 +215,7 @@ export function buildInquiryAdminMail(data: {
 ${data.message}
 --------------------------------------------------
 
-▼ お問い合わせ管理
-${SITE_ORIGIN}/admin/inquiries
-
+お問い合わせ内容はサーバーに保存していません。このメールが唯一の記録です。
 このメールはシステムが自動送信しています。
 このまま返信すると、お問い合わせ者へ直接返信されます。`,
     reply_to: headerSafe(data.email),

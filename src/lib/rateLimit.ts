@@ -6,7 +6,7 @@
  * しきい値は src/config/security.ts の RATE_LIMITS。
  */
 
-import { createHash } from "node:crypto";
+import { createHmac } from "node:crypto";
 import { headers } from "next/headers";
 import prisma from "@/lib/prisma";
 
@@ -21,9 +21,16 @@ export async function clientIp(): Promise<string> {
   return h.get("x-real-ip")?.trim() || "unknown";
 }
 
-/** メールアドレス等の個人情報を key に載せないためのハッシュ（S-09）。 */
+/**
+ * メールアドレス等の個人情報を key に載せないための指紋（S-09）。
+ * 2026-12-03：鍵なしの sha256 は辞書で元のアドレスを引けるため、秘密鍵つき（HMAC）に替えた。
+ * 既存の計数は鍵が変わると数え直しになるが、期限つきの枠なので実害は無い。
+ */
 export function hashForKey(value: string): string {
-  return createHash("sha256").update(value.trim().toLowerCase()).digest("hex").slice(0, 32);
+  // S-01：鍵にフォールバック値を置かない（src/lib/auth.ts と同じ方針）
+  const secret = process.env.NEXTAUTH_SECRET;
+  if (!secret) throw new Error("NEXTAUTH_SECRET が設定されていません。");
+  return createHmac("sha256", secret).update(value.trim().toLowerCase()).digest("hex").slice(0, 32);
 }
 
 export type RateLimitResult = { ok: true } | { ok: false; retryAfterSeconds: number };
@@ -88,4 +95,17 @@ export async function clearRateLimit(key: string): Promise<void> {
   } catch (error) {
     console.error("レート制限の計数を消せませんでした:", error);
   }
+}
+
+/** メールアドレス単位のバケット名（2026-12-03）。アドレスそのものではなく指紋を入れる */
+export function emailBucket(prefix: string, email: string): string {
+  return `${prefix}:email:${hashForKey(email)}`;
+}
+
+/** 送信元IP単位で数える（2026-12-03 モリシタ版の申し込み・特別URLと同じ呼び方にそろえる） */
+export async function rateLimitByIp(
+  prefix: string,
+  opts: { limit: number; windowSeconds: number }
+): Promise<RateLimitResult> {
+  return checkRateLimit(`${prefix}:ip:${await clientIp()}`, opts.limit, opts.windowSeconds);
 }

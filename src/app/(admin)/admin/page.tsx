@@ -1,7 +1,7 @@
 import Link from "next/link";
 import {
-  Users, Building2, MessageSquare, AlertTriangle, ImageOff,
-  ArrowRight, MailWarning, Inbox, CheckCircle2,
+  Building2, AlertTriangle, ImageOff,
+  ArrowRight, MailWarning, CheckCircle2,
 } from "lucide-react";
 import { getDashboardSummary } from "@/app/actions/dashboard";
 import DisclosureBadge from "@/components/DisclosureBadge";
@@ -24,7 +24,7 @@ function StatCard({
   label: string;
   value: number;
   unit: string;
-  icon: typeof Users;
+  icon: typeof Building2;
   note: string;
   href: string;
   tone?: "ink" | "teal" | "pink";
@@ -79,13 +79,6 @@ export default async function AdminDashboard() {
 
   // 「いま人が手を動かす必要があること」だけを上に集める。
   const todos = [
-    d.inquiries.unread > 0 && {
-      key: "inquiry",
-      icon: Inbox,
-      text: `未対応のお問い合わせが ${n(d.inquiries.unread)} 件あります`,
-      href: "/admin/inquiries",
-      action: "お問い合わせ管理へ",
-    },
     d.mail.failed > 0 && {
       key: "mail",
       icon: MailWarning,
@@ -101,7 +94,7 @@ export default async function AdminDashboard() {
       action: "物件管理へ",
     },
   ].filter(Boolean) as {
-    key: string; icon: typeof Inbox; text: string; href: string; action: string;
+    key: string; icon: typeof MailWarning; text: string; href: string; action: string;
   }[];
 
   return (
@@ -154,15 +147,8 @@ export default async function AdminDashboard() {
       )}
 
       {/* ------------ 主要な数字 ------------ */}
-      <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-4 gap-6">
-        <StatCard
-          label="登録会員数"
-          value={d.members.total}
-          unit="名"
-          icon={Users}
-          note={`管理者を除く／うち有効 ${n(d.members.active)}名・店舗会員 ${n(d.members.store)}名`}
-          href="/admin/users"
-        />
+      {/* 会員数・問い合わせ数のカードは 2026-12-03 に廃止（顧客情報を保存しないため） */}
+      <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
         <StatCard
           label="掲載物件数"
           value={d.properties.total}
@@ -172,76 +158,10 @@ export default async function AdminDashboard() {
           href="/admin/properties"
           tone="teal"
         />
-        <StatCard
-          label="今月のお問い合わせ"
-          value={d.inquiries.thisMonth}
-          unit="件"
-          icon={MessageSquare}
-          note={`${new Date().getMonth() + 1}月1日からの累計`}
-          href="/admin/inquiries"
-          tone="teal"
-        />
-        <StatCard
-          label="未対応のお問い合わせ"
-          value={d.inquiries.unread}
-          unit="件"
-          icon={Inbox}
-          note="まだ返信していないもの"
-          href="/admin/inquiries"
-          tone={d.inquiries.unread > 0 ? "pink" : "ink"}
-        />
       </div>
 
-      {/* ------------ 最近の登録会員 / 最近の掲載物件 ------------ */}
-      <div className="grid grid-cols-1 xl:grid-cols-2 gap-6">
-        <section className="bg-white border border-reno-line rounded-2xl overflow-hidden">
-          <div className="px-6 py-4 border-b border-reno-line flex justify-between items-center">
-            <h2 className="text-base font-bold text-ink font-mincho">最近の登録会員</h2>
-            <Link
-              href="/admin/users"
-              className="text-sm font-bold text-teal hover:underline whitespace-nowrap"
-            >
-              会員一覧へ
-            </Link>
-          </div>
-          {d.recentUsers.length === 0 ? (
-            <p className="px-6 py-10 text-center text-sm font-bold text-reno-mute-dark">
-              まだ登録がありません。
-            </p>
-          ) : (
-            <ul className="divide-y divide-reno-line">
-              {d.recentUsers.map((u) => (
-                <li key={u.id}>
-                  <Link
-                    href={`/admin/users/${u.id}`}
-                    className="flex items-center gap-4 px-6 py-4 hover:bg-reno-bg transition-colors"
-                  >
-                    <span className="w-10 h-10 bg-reno-bg text-ink rounded-full flex items-center justify-center font-bold text-sm shrink-0">
-                      {(u.name ?? u.email).slice(0, 2)}
-                    </span>
-                    <span className="flex-grow min-w-0">
-                      <span className="block font-bold text-ink text-sm truncate">
-                        {u.name ?? "名前未設定"}
-                        {u.memberType === "STORE" && (
-                          <span className="ml-2 text-xs font-bold text-teal border border-teal/40 bg-teal/5 rounded px-1.5 py-0.5">
-                            店舗会員
-                          </span>
-                        )}
-                      </span>
-                      <span className="block text-xs text-reno-mute-dark truncate">{u.email}</span>
-                    </span>
-                    <span className="text-xs font-bold text-reno-mute-dark whitespace-nowrap">
-                      {u.createdAt.toLocaleString("ja-JP", {
-                        month: "numeric", day: "numeric", hour: "2-digit", minute: "2-digit",
-                      })}
-                    </span>
-                  </Link>
-                </li>
-              ))}
-            </ul>
-          )}
-        </section>
-
+      {/* ------------ 最近の掲載物件 ------------ */}
+      <div className="grid grid-cols-1 gap-6">
         <section className="bg-white border border-reno-line rounded-2xl overflow-hidden">
           <div className="px-6 py-4 border-b border-reno-line flex justify-between items-center">
             <h2 className="text-base font-bold text-ink font-mincho">最近更新した物件</h2>

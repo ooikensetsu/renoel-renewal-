@@ -2,8 +2,6 @@ import Link from "next/link";
 import { isBlankMark } from "@/lib/blank";
 import { getPublicPropertyById } from "@/app/actions/properties";
 import { COMPANY } from "@/config/company";
-import SignInButton from "@/components/SignInButton";
-import PropertyViewLogger from "./PropertyViewLogger";
 import SiteImage from "@/components/SiteImage";
 
 /**
@@ -34,7 +32,7 @@ export default async function PropertyDetailPage({
 
   const property = result.data;
 
-  // 会員限定 × 未ログイン。ここには価格も所在地も画像も渡ってきていない。
+  // 会員限定 × 特別URLを開いていない端末。ここには価格も所在地も画像も渡ってきていない。
   if (property.locked) {
     return (
       <>
@@ -51,14 +49,13 @@ export default async function PropertyDetailPage({
         <section className="sec">
           <div className="container" style={{ maxWidth: "600px", textAlign: "center" }}>
             <h2 className="text-2xl font-black text-blue-900 mb-4">この物件は会員限定公開です</h2>
+            {/* 2026-12-03 会員登録・ログインを廃止。会員限定物件は申し込み後に届く専用URLで見る */}
             <p className="leadTxt">
-              詳細な写真、所在地、周辺環境などを確認するには無料会員登録またはログインが必要です。
+              価格・所在地・写真は、お申し込みいただいた方にメールでお送りする専用URLからご覧いただけます。
+              お申し込み済みの方は、メールの専用URLを開き直してください。
             </p>
             <div className="btnWrap" style={{ display: "flex", flexDirection: "column", gap: "16px" }}>
-              <SignInButton className="btn btn--fill btn--lg" style={{ width: "100%" }}>
-                ログインして詳細を見る
-              </SignInButton>
-              <Link href="/member" className="btn btn--pink btn--lg">無料会員登録はこちら</Link>
+              <Link href="/member" className="btn btn--pink btn--lg">無料で申し込む</Link>
             </div>
           </div>
         </section>
@@ -121,7 +118,6 @@ export default async function PropertyDetailPage({
 
   return (
     <>
-      <PropertyViewLogger propertyId={property.id} />
 
       <nav className="container container--wide breadcrumb mt-8" aria-label="パンくずリスト">
         <ol>

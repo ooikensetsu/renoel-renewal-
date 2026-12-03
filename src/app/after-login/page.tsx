@@ -23,5 +23,6 @@ export default async function AfterLoginPage() {
     redirect(signInPath(AFTER_LOGIN_PATH));
   }
 
-  redirect(auth.role === ROLE.ADMIN ? "/admin" : "/mypage");
+  // 2026-12-03 会員ログインを廃止（マイページも削除）。管理者以外はトップへ戻す
+  redirect(auth.role === ROLE.ADMIN ? "/admin" : "/");
 }

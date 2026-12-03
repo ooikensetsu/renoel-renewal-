@@ -156,7 +156,7 @@ export default function AreaProperties() {
                   </figure>
                   <div className="propCard__body">
                     <h3 className="propCard__ttl">詳細は会員限定</h3>
-                    <p className="propCard__note">無料会員登録でご覧いただけます</p>
+                    <p className="propCard__note">お申し込みでご覧いただけます</p>
                   </div>
                 </Link>
               ) : (

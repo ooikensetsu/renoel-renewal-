@@ -4,7 +4,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { signOut } from "next-auth/react";
 import {
-  LayoutDashboard, Users, Building2, MessageSquare, MailWarning,
+  LayoutDashboard, Link2, Building2, MailWarning,
   ExternalLink, LogOut, Briefcase, History,
 } from "lucide-react";
 
@@ -18,16 +18,16 @@ import {
 
 const ITEMS = [
   { href: "/admin", label: "ダッシュボード", icon: LayoutDashboard },
-  { href: "/admin/users", label: "会員管理", icon: Users },
   { href: "/admin/properties", label: "物件管理", icon: Building2 },
   // 読みの登録（/admin/agency-readings）は取扱会社の画面の中のタブにまとめた（2026-10-22）
   { href: "/admin/agencies", label: "取扱会社", icon: Briefcase, also: ["/admin/agency-readings"] },
-  { href: "/admin/inquiries", label: "お問い合わせ管理", icon: MessageSquare },
+  // 会員管理・お問い合わせ管理は 2026-12-03 に廃止。会員限定物件は特別URLで出し分ける
+  { href: "/admin/member-access", label: "特別URL", icon: Link2 },
   { href: "/admin/mail-logs", label: "メール送信ログ", icon: MailWarning },
   { href: "/admin/audit-logs", label: "操作履歴", icon: History },
 ];
 
-export default function AdminNav({ unreadInquiries }: { unreadInquiries: number }) {
+export default function AdminNav() {
   const pathname = usePathname();
 
   // 「/admin」は完全一致で見る。前方一致にすると全ページで選択中になる。
@@ -52,12 +52,6 @@ export default function AdminNav({ unreadInquiries }: { unreadInquiries: number 
             >
               <Icon size={20} className="shrink-0" />
               <span className="flex-grow">{label}</span>
-              {/* 未対応の問い合わせは、メニューの時点で件数が分かるようにする */}
-              {href === "/admin/inquiries" && unreadInquiries > 0 && (
-                <span className="bg-pink text-white text-xs font-bold rounded-full min-w-6 h-6 px-2 flex items-center justify-center">
-                  {unreadInquiries}
-                </span>
-              )}
             </Link>
           );
         })}

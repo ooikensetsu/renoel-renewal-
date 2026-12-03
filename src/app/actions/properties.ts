@@ -2,7 +2,8 @@
 
 import { revalidatePath } from "next/cache";
 import prisma from "@/lib/prisma";
-import { requireAdmin, requireUser, authErrorMessage } from "@/lib/auth";
+import { requireAdmin, authErrorMessage } from "@/lib/auth";
+import { hasMemberAccess } from "@/lib/memberAccess";
 import { reportError } from "@/lib/errors";
 import {
   DISCLOSURE_LEVEL,
@@ -392,8 +393,8 @@ export async function getPublicProperties(
   limit?: number,
   options: { onlyTop?: boolean } = {}
 ) {
-  const auth = await requireUser();
-  const isMember = auth.ok;
+  // 特別URLを開いた端末か管理者なら会員限定物件の中身を返す（2026-12-03 会員ログインを廃止）
+  const isMember = await hasMemberAccess();
 
   try {
     // 掲載対象のエリアでなければ絞り込まない（推測でコードを通さない）
@@ -484,10 +485,10 @@ export async function setShowOnTop(id: number, showOnTop: boolean) {
   }
 }
 
-/** 一般公開用の物件詳細。会員限定物件は未ログインなら中身を返さない。 */
+/** 一般公開用の物件詳細。会員限定物件は特別URLを開いていない端末には中身を返さない。 */
 export async function getPublicPropertyById(id: number) {
-  const auth = await requireUser();
-  const isMember = auth.ok;
+  // 特別URLを開いた端末か管理者なら会員限定物件の中身を返す（2026-12-03 会員ログインを廃止）
+  const isMember = await hasMemberAccess();
 
   if (!Number.isInteger(id) || id <= 0) {
     return { success: false as const, error: "物件が見つかりません。" };
@@ -860,8 +861,7 @@ export async function importProperties(
  * 管理画面の物件詳細（管理者のみ）。
  * 以前この画面は仙台の架空物件を直書きしており、URLの物件IDを見ていなかった。
  *
- * 統計は実データから数える。お気に入りは保持する仕組みが無いため出さない。
- * 閲覧数は ActivityLog に残る「ログイン会員の閲覧」だけで、未ログインの閲覧は含まれない。
+ * 会員の閲覧数・問い合わせ数は 2026-12-03 に廃止（顧客情報を保存しない方針のため）。
  */
 export async function getPropertyForAdmin(id: number) {
   const auth = await requireAdmin();
@@ -882,16 +882,7 @@ export async function getPropertyForAdmin(id: number) {
       return { success: false as const, error: "指定された物件が見つかりません。" };
     }
 
-    const [memberViews, inquiries, signed] = await Promise.all([
-      // logPropertyView が `物件ID: 12 (物件名)` の形で書いている。
-      // 末尾の " (" まで含めて照合しないと、物件ID 1 が 12 にも当たる。
-      prisma.activityLog.count({
-        where: { action: "VIEW_PROPERTY", details: { startsWith: `物件ID: ${id} (` } },
-      }),
-      prisma.inquiry.count({ where: { propertyId: id } }),
-      signedImageUrls(property.images.map((img) => img.path)),
-    ]);
-
+    const signed = await signedImageUrls(property.images.map((img) => img.path));
     return {
       success: true as const,
       data: {
@@ -904,7 +895,6 @@ export async function getPropertyForAdmin(id: number) {
           sortOrder: img.sortOrder,
           path: signed.get(img.path) ?? "",
         })),
-        stats: { memberViews, inquiries },
       },
     };
   } catch (error) {

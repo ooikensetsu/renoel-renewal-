@@ -2,8 +2,11 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import {
   headerSafe,
-  buildRegistrationMail,
-  buildRegistrationAdminMail,
+  buildApplicationMail,
+  buildApplicationAdminMail,
+  buildMemberAccessMail,
+  mailLogRecipient,
+  MAIL_KIND,
   buildInquiryMail,
   buildInquiryAdminMail,
   summarizeResendError,
@@ -15,33 +18,40 @@ import {
  * 実行は `pnpm test`（node の標準テストランナー。新しい依存は足していない → S-05）。
  */
 
-test("会員登録の完了メールは本人宛に送られ、パスワードを含まない", () => {
-  const mail = buildRegistrationMail({
-    name: "佐久 太郎",
-    email: "taro@example.com",
-    tel: "090-0000-0000",
-  });
-  assert.deepEqual(mail.to, ["taro@example.com"]);
-  assert.ok(mail.subject.includes("無料会員登録"));
-  assert.ok(mail.text.includes("佐久 太郎 様"));
-  // S-07：パスワードは控えメールに載せない
-  assert.ok(!/パスワード:/.test(mail.text));
+const APPLICATION = {
+  name: "山田 太郎",
+  email: "taro@example.invalid",
+  rows: [
+    ["お名前", "山田 太郎"],
+    ["エリア", "佐久市、小諸市"],
+  ] as [string, string][],
+};
+
+test("申し込みの控えは本人宛、通知は管理者宛で返信先が申込者になる", () => {
+  const toUser = buildApplicationMail(APPLICATION);
+  const toAdmin = buildApplicationAdminMail({ ...APPLICATION, adminAddress: "admin@example.invalid" });
+  assert.deepEqual(toUser.to, ["taro@example.invalid"]);
+  assert.deepEqual(toAdmin.to, ["admin@example.invalid"]);
+  assert.equal(toAdmin.reply_to, "taro@example.invalid");
+  assert.ok(toUser.text.includes("エリア: 佐久市、小諸市"));
+  assert.ok(toAdmin.text.includes("エリア: 佐久市、小諸市"));
+  // 本人宛の控えに管理画面のURLを混ぜない
+  assert.ok(!toUser.text.includes("/admin"));  // 件名は送信ログに残るので、氏名・アドレスを入れない
+  assert.ok(!toAdmin.subject.includes("山田") && !toUser.subject.includes("山田"));
+  assert.ok(!toAdmin.subject.includes("@"));
 });
 
-test("電話番号が空でも本文が壊れず「未登録」と出る", () => {
-  const mail = buildRegistrationMail({ name: "名無し", email: "a@example.com", tel: "" });
-  assert.ok(mail.text.includes("お電話番号: 未登録"));
+test("専用URLの案内は宛先1件で、URLが本文に載る", () => {
+  const mail = buildMemberAccessMail({ email: "a@example.invalid", url: "https://example.invalid/m/abc" });
+  assert.deepEqual(mail.to, ["a@example.invalid"]);
+  assert.ok(mail.text.includes("https://example.invalid/m/abc"));
 });
 
-test("管理者宛の入会通知は管理者アドレスへ送られ、返信先が入会者になる", () => {
-  const mail = buildRegistrationAdminMail({
-    name: "佐久 太郎",
-    email: "taro@example.com",
-    tel: "090-0000-0000",
-    adminAddress: "admin@example.co.jp",
-  });
-  assert.deepEqual(mail.to, ["admin@example.co.jp"]);
-  assert.equal(mail.reply_to, "taro@example.com");
+test("送信ログの宛先欄：お客様宛は件数だけ、管理者宛はアドレス", () => {
+  assert.equal(mailLogRecipient(MAIL_KIND.APPLICATION, ["a@example.invalid"]), "お客様宛 1件（宛先は記録しない）");
+  assert.ok(!mailLogRecipient(MAIL_KIND.INQUIRY, ["a@example.invalid"]).includes("@"));
+  assert.ok(!mailLogRecipient(MAIL_KIND.MEMBER_ACCESS, ["a@example.invalid", "b@example.invalid"]).includes("@"));
+  assert.equal(mailLogRecipient(MAIL_KIND.INQUIRY_ADMIN, ["admin@example.invalid"]), "admin@example.invalid");
 });
 
 test("問い合わせの控えは本人宛、通知は管理者宛と、宛先が入れ替わらない", () => {
@@ -55,16 +65,15 @@ test("問い合わせの控えは本人宛、通知は管理者宛と、宛先�
   const toUser = buildInquiryMail(input);
   const toAdmin = buildInquiryAdminMail({
     ...input,
-    inquiryId: 42,
     adminAddress: "admin@example.co.jp",
   });
 
   assert.deepEqual(toUser.to, ["hanako@example.com"]);
   assert.deepEqual(toAdmin.to, ["admin@example.co.jp"]);
   assert.equal(toAdmin.reply_to, "hanako@example.com");
-  // 管理者宛には受付番号を載せ、管理画面と突き合わせられるようにする
-  assert.ok(toAdmin.text.includes("42"));
-  // 本人宛の控えに受付番号や管理画面URLを混ぜない
+  // 問い合わせはDBに保存しないので、管理者宛にその旨を書く（2026-12-03）
+  assert.ok(toAdmin.text.includes("保存していません"));
+  // 本人宛の控えに管理画面URLを混ぜない
   assert.ok(!toUser.text.includes("/admin"));
 });
 
@@ -75,7 +84,6 @@ test("管理者宛の通知に物件管理番号が載る", () => {
     tel: "",
     message: "内見を希望します",
     propertyTitle: "佐久平の中古戸建",
-    inquiryId: 42,
     adminAddress: "admin@example.co.jp",
     propertyObjMngNo: "6991837899",
   });
@@ -89,7 +97,6 @@ test("一般の問い合わせでは物件管理番号の行を出さない", ()
     tel: "",
     message: "資料がほしい",
     propertyTitle: "指定なし",
-    inquiryId: 43,
     adminAddress: "admin@example.co.jp",
     propertyObjMngNo: null,
   });
@@ -138,15 +145,18 @@ test("headerSafe は CR / LF / CRLF を落とし、前後の空白を詰める",
   assert.equal(headerSafe("佐久 太郎"), "佐久 太郎");
 });
 
-test("入会通知の件名に、氏名の改行が持ち込まれない", () => {
-  const mail = buildRegistrationAdminMail({
-    name: "山田\r\nBcc: attacker@example.invalid",
-    email: "taro@example.com",
-    tel: "",
-    adminAddress: "admin@example.co.jp",
+test("申し込みの通知と専用URLの案内で、宛先・返信先に改行が残らない", () => {
+  const toAdmin = buildApplicationAdminMail({
+    name: "山田",
+    email: "taro@example.com\r\nBcc: attacker@example.invalid",
+    rows: [["お名前", "山田"]],
+    adminAddress: "admin@example.co.jp\r\nX: 1",
   });
-  assert.ok(!/[\r\n]/.test(mail.subject), `件名に改行が残っている: ${JSON.stringify(mail.subject)}`);
-  assert.ok(mail.subject.includes("山田"));
+  assert.ok(!/[\r\n]/.test(toAdmin.subject));
+  assert.ok(!/[\r\n]/.test(toAdmin.to[0]!));
+  assert.ok(!/[\r\n]/.test(toAdmin.reply_to!));
+  const access = buildMemberAccessMail({ email: "a@example.com\r\nBcc: x@example.invalid", url: "https://example.invalid/m/abc" });
+  assert.ok(!/[\r\n]/.test(access.to[0]!));
 });
 
 test("問い合わせ通知の件名に、物件名の改行が持ち込まれない", () => {
@@ -156,7 +166,6 @@ test("問い合わせ通知の件名に、物件名の改行が持ち込まれ�
     tel: "",
     message: "内見を希望します",
     propertyTitle: "佐久平の戸建\r\nX-Injected: 1",
-    inquiryId: 1,
     adminAddress: "admin@example.co.jp",
   });
   assert.ok(!/[\r\n]/.test(mail.subject), `件名に改行が残っている: ${JSON.stringify(mail.subject)}`);
@@ -169,7 +178,6 @@ test("宛先と返信先にも改行が残らない", () => {
     tel: "",
     message: "本文",
     propertyTitle: "物件",
-    inquiryId: 2,
     adminAddress: "admin@example.co.jp\r\nX: 1",
   });
   assert.ok(!/[\r\n]/.test(mail.to[0]!));

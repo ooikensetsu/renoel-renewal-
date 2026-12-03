@@ -1,8 +1,5 @@
 import { redirect } from "next/navigation";
 import Link from "next/link";
-import prisma from "@/lib/prisma";
-import { requireUser } from "@/lib/auth";
-import { signInPath } from "@/lib/authPaths";
 import { getPublicPropertyById } from "@/app/actions/properties";
 import ContactForm from "./ContactForm";
 
@@ -36,20 +33,10 @@ export default async function PropertyContactPage({
   }
   const property = result.data;
 
-  // 会員限定物件は、未ログインのまま問い合わせ画面に入れない
+  // 会員限定物件は、特別URLを開いていない端末から問い合わせ画面に入れない（申し込みへ案内）
   if (property.locked) {
-    // ログイン後はこの物件の問い合わせ画面へ戻す（signInPath 参照）
-    redirect(signInPath(`/property/${propertyId}/contact`));
+    redirect("/member");
   }
-
-  // ログイン済みなら、フォームの初期値に本人の登録情報を差し込む
-  const auth = await requireUser();
-  const user = auth.ok
-    ? await prisma.user.findFirst({
-        where: { id: auth.userId, deletedAt: null },
-        select: { name: true, email: true, tel: true },
-      })
-    : null;
 
   return (
     <>
@@ -83,7 +70,6 @@ export default async function PropertyContactPage({
 
           <ContactForm
             property={{ id: property.id, title: property.title ?? "" }}
-            user={user}
           />
         </div>
       </section>

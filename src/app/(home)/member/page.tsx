@@ -1,10 +1,17 @@
 
 "use client";
 
-import React, { useState, useRef } from "react";
-import { registerUser } from "@/app/actions/registerUser";
-import { signIn } from "next-auth/react";
+import React, { useEffect, useState, useRef } from "react";
+import { submitMemberApplication } from "@/app/actions/memberApplication";
 import Link from "next/link";
+import { COMPANY } from "@/config/company";
+import { AREAS } from "@/config/property";
+
+/**
+ * 会員限定物件のお申し込み（2026-12-03 会員登録を置き換え）。
+ * 入力項目は会員登録のときのまま（大野の決定）。パスワード欄と自動ログインは外した。
+ * 送った内容はDBに保存せず、担当者宛と本人宛のメールにだけ載る（src/app/actions/memberApplication.ts）。
+ */
 
 type ConfirmData = {
   name?: string;
@@ -24,9 +31,15 @@ type ConfirmData = {
 export default function MemberPage() {
   const [step, setStep] = useState(1);
   const [error, setError] = useState("");
-  // 登録完了メールが実際に送れたか。届いていないのに「お送りしました」と出さないため。
+  // 受付控えのメールが実際に送れたか。届いていないのに「お送りしました」と出さないため。
   const [mailSent, setMailSent] = useState(true);
   const formRef = useRef<HTMLFormElement>(null);
+  // 受付に失敗したとき、エラー文が画面の外に出たままにならないよう、その位置まで移す（2026-12-03）。
+  // DBに残さないため、見落とされると申し込みが失われる。
+  const errorRef = useRef<HTMLParagraphElement>(null);
+  useEffect(() => {
+    if (error) errorRef.current?.scrollIntoView({ block: "center" });
+  }, [error, step]);
   
   // States for confirmation display
   const [confirmData, setConfirmData] = useState<ConfirmData>({});
@@ -39,16 +52,8 @@ export default function MemberPage() {
   const handleNextToConfirm = () => {
     if (!formRef.current) return;
     const fd = new FormData(formRef.current);
-    
-    // Basic validation for Step 1
-    const pw1 = fd.get('pw1');
-    const pw2 = fd.get('pw2');
-    if (pw1 !== pw2) {
-      setError("パスワードが一致しません");
-      goToStep(1);
-      return;
-    }
-    
+
+
     // Gather data for confirmation
     const data: ConfirmData = {};
     data.name = (fd.get('lastName') || '') + ' ' + (fd.get('firstName') || '');
@@ -86,32 +91,13 @@ export default function MemberPage() {
       // Final Submit
       if (!formRef.current) return;
       const fd = new FormData(formRef.current);
-      // Map fields to what the action expects
-      fd.set('email', fd.get('email1') as string);
-      fd.set('password', fd.get('pw1') as string);
-      fd.set('passwordConfirm', fd.get('pw2') as string);
-      fd.set('name', confirmData.name || '');
-      
-      const res = await registerUser(fd);
+      const res = await submitMemberApplication(fd);
       if (res.success) {
         setMailSent(res.mailSent);
-        // Auto login
-        const email = fd.get("email") as string;
-        const password = fd.get("password") as string;
-        const loginRes = await signIn("credentials", {
-          redirect: false,
-          email,
-          password,
-        });
-        
-        if (loginRes && loginRes.ok) {
-           window.location.href = "/mypage"; // Force redirect to refresh session fully
-        } else {
-           goToStep(4); // Fallback to step 4 if auto-login fails somehow
-        }
+        goToStep(4);
       } else {
         setError(res.error || "エラーが発生しました");
-        goToStep(1); // Go back to step 1 to show error
+        setStep(1); // 1ページ目に戻し、エラー文の位置へ移る（上の useEffect）
       }
     }
   };
@@ -126,17 +112,17 @@ export default function MemberPage() {
               <nav className="memberHero__crumb" aria-label="パンくずリスト">
                 <ol>
                   <li><Link href="/">ホーム</Link></li>
-                  <li>無料会員登録</li>
+                  <li>会員限定物件のお申し込み</li>
                 </ol>
               </nav>
               <p className="memberHero__catch">1分で完了・完全無料</p>
               <div className="memberHero__head">
-                <p className="memberHero__badge"><em>登録</em><strong>無料</strong></p>
-                <h1 className="memberHero__ttl">RENOEL<br />無料会員登録</h1>
+                <p className="memberHero__badge"><em>申込</em><strong>無料</strong></p>
+                <h1 className="memberHero__ttl">{COMPANY.shortName}<br />会員限定物件のお申し込み</h1>
               </div>
               <p className="memberHero__lead">
-                会員登録をいただくと、会員限定物件の閲覧や、ご希望条件の登録・メール通知などの特典をご利用いただけます。<br />
-                もちろん登録は無料で、入会金や年会費は一切必要ありません。
+                お申し込みいただくと、会員限定物件をご覧いただける専用URLをメールでお送りします。<br />
+                お申し込みは無料で、入会金や年会費は一切必要ありません。
               </p>
             </div>
           </div>
@@ -145,16 +131,16 @@ export default function MemberPage() {
         <section className="sec sec--gray" id="register">
           <div className="container container--wide">
             <h2 className="secTtl">
-              <span className="secTtl__main">会員登録</span>
+              <span className="secTtl__main">お申し込み</span>
             </h2>
 
-            {error && <p style={{ color: "red", textAlign: "center", padding: "10px", fontWeight: "bold", background: "#fee", marginBottom: "20px" }}>{error}</p>}
+            {error && <p ref={errorRef} role="alert" style={{ color: "#b91c1c", textAlign: "center", padding: "10px", fontWeight: "bold", background: "#fee", marginBottom: "20px" }}>{error}</p>}
 
             <ol className="stepBar" id="stepBar">
-              <li className={step >= 1 ? "is-current" + (step > 1 ? " is-done" : "") : ""} data-step="1"><em>1</em>アカウント情報</li>
+              <li className={step >= 1 ? "is-current" + (step > 1 ? " is-done" : "") : ""} data-step="1"><em>1</em>お客様情報</li>
               <li className={step >= 2 ? "is-current" + (step > 2 ? " is-done" : "") : ""} data-step="2"><em>2</em>希望条件</li>
               <li className={step >= 3 ? "is-current" + (step > 3 ? " is-done" : "") : ""} data-step="3"><em>3</em>入力内容の確認</li>
-              <li className={step >= 4 ? "is-current" : ""} data-step="4"><em>4</em>登録完了</li>
+              <li className={step >= 4 ? "is-current" : ""} data-step="4"><em>4</em>お申し込み完了</li>
             </ol>
 
             <form ref={formRef} onSubmit={handleSubmit} className="formSheet">
@@ -182,26 +168,12 @@ export default function MemberPage() {
                 </div>
 
                 <div className="fRow">
-                  <p className="fRow__lb">ID（メールアドレス）<span className="tag tag--req">必須</span></p>
+                  <p className="fRow__lb">メールアドレス<span className="tag tag--req">必須</span></p>
                   <div className="fRow__ctl">
                     <input type="email" id="email1" name="email1" placeholder="example@mail.com" autoComplete="email" required />
-                    <p className="fNote">こちらのメールアドレスがログインIDになります。新着物件のお知らせもこちらにお送りします。</p>
+                    <p className="fNote">会員限定物件の専用URLと、新着物件のお知らせをこちらにお送りします。</p>
                     <p className="fSub">確認のため、もう一度ご入力ください</p>
                     <input type="email" id="email2" name="email2" placeholder="example@mail.com" required />
-                  </div>
-                </div>
-
-                <div className="fRow">
-                  <p className="fRow__lb">パスワード<span className="tag tag--req">必須</span></p>
-                  <div className="fRow__ctl">
-                    <div className="pwField">
-                      <input type="password" id="pw1" name="pw1" placeholder="半角英数字8文字以上" autoComplete="new-password" required />
-                    </div>
-                    <p className="fNote">半角英字と数字を組み合わせて8文字以上でご設定ください。</p>
-                    <p className="fSub">確認のため、もう一度ご入力ください</p>
-                    <div className="pwField">
-                      <input type="password" id="pw2" name="pw2" placeholder="半角英数字8文字以上" autoComplete="new-password" required />
-                    </div>
                   </div>
                 </div>
 
@@ -267,13 +239,10 @@ export default function MemberPage() {
                   <p className="fRow__lb">ご希望エリア<span className="tag">任意</span></p>
                   <div className="fRow__ctl">
                     <div className="pillGroup">
-                      <label className="chk"><input type="checkbox" name="wantCity" value="佐久市" />佐久市</label>
-                      <label className="chk"><input type="checkbox" name="wantCity" value="小諸市" />小諸市</label>
-                      <label className="chk"><input type="checkbox" name="wantCity" value="御代田町" />御代田町</label>
-                      <label className="chk"><input type="checkbox" name="wantCity" value="軽井沢町" />軽井沢町</label>
-                      <label className="chk"><input type="checkbox" name="wantCity" value="上田市" />上田市</label>
-                      <label className="chk"><input type="checkbox" name="wantCity" value="東御市" />東御市</label>
-                      <label className="chk"><input type="checkbox" name="wantCity" value="佐久穂町" />佐久穂町</label>
+                      {/* 掲載エリアの設定から作る（以前は複製元の長野県の市町が直書きされていた。2026-12-03） */}
+                      {AREAS.map((area) => (
+                        <label className="chk" key={area.cityCd}><input type="checkbox" name="wantCity" value={area.name} />{area.name}</label>
+                      ))}
                     </div>
                     <p className="fNote">複数選択できます。未選択の場合は全エリアが対象になります。</p>
                   </div>
@@ -336,16 +305,16 @@ export default function MemberPage() {
 
                 <div className="formSheet__foot">
                   <button type="submit" className="btn btn--accent">次へ：入力内容を確認する</button>
-                  <p className="formSheet__login"><button type="button" onClick={() => goToStep(1)} style={{ background: "none", border: "none", color: "inherit", textDecoration: "underline", cursor: "pointer" }}>← アカウント情報の入力に戻る</button></p>
+                  <p className="formSheet__login"><button type="button" onClick={() => goToStep(1)} style={{ background: "none", border: "none", color: "inherit", textDecoration: "underline", cursor: "pointer" }}>← お客様情報の入力に戻る</button></p>
                 </div>
               </div>
 
               {/* STEP 3: Confirm */}
               <div className={step === 3 ? "formStep is-active" : "formStep"} data-step="3" style={{ display: step === 3 ? "block" : "none" }}>
-                <p className="fSub">アカウント情報</p>
+                <p className="fSub">お客様情報</p>
                 <div className="fRow"><p className="fRow__lb">お名前</p><p className="fRow__ctl">{confirmData.name}</p></div>
                 <div className="fRow"><p className="fRow__lb">フリガナ</p><p className="fRow__ctl">{confirmData.kana}</p></div>
-                <div className="fRow"><p className="fRow__lb">ID（メールアドレス）</p><p className="fRow__ctl">{confirmData.email}</p></div>
+                <div className="fRow"><p className="fRow__lb">メールアドレス</p><p className="fRow__ctl">{confirmData.email}</p></div>
                 <div className="fRow"><p className="fRow__lb">電話番号</p><p className="fRow__ctl">{confirmData.tel}</p></div>
                 <div className="fRow"><p className="fRow__lb">ご希望の連絡方法</p><p className="fRow__ctl">{confirmData.contact}</p></div>
                 <div className="fRow"><p className="fRow__lb">お知らせメール</p><p className="fRow__ctl">{confirmData.notify}</p></div>
@@ -359,7 +328,7 @@ export default function MemberPage() {
                 <div className="fRow"><p className="fRow__lb">ご希望の時期</p><p className="fRow__ctl">{confirmData.wantTiming}</p></div>
 
                 <div className="formSheet__foot">
-                  <button type="submit" className="btn btn--accent">この内容で登録する</button>
+                  <button type="submit" className="btn btn--accent">この内容で申し込む</button>
                   <p className="formSheet__login"><button type="button" onClick={() => goToStep(2)} style={{ background: "none", border: "none", color: "inherit", textDecoration: "underline", cursor: "pointer" }}>← 希望条件の入力に戻る</button></p>
                 </div>
               </div>
@@ -368,16 +337,16 @@ export default function MemberPage() {
               <div className={step === 4 ? "formStep is-active" : "formStep"} data-step="4" style={{ display: step === 4 ? "block" : "none" }}>
                 <div className="completeBox">
                   <div className="completeBox__head">
-                    <h3>会員登録が完了しました。</h3>
+                    <h3>お申し込みを承りました。</h3>
                   </div>
                   <p className="completeBox__txt">
                     {mailSent ? (
-                      <>ご入力いただいたメールアドレスに登録完了メールをお送りしましたのでご確認ください。<br /></>
+                      <>ご入力いただいたメールアドレスに受付の控えをお送りしましたのでご確認ください。<br /></>
                     ) : (
-                      <>ご登録は完了しております。ただいまシステムの都合により<strong>登録完了メールをお送りできておりません</strong>。
-                      重ねてご登録いただく必要はございません。<br /></>
+                      <>お申し込みは承っております。ただいまシステムの都合により<strong>受付の控えメールをお送りできておりません</strong>。
+                      重ねてお申し込みいただく必要はございません。<br /></>
                     )}
-                    今すぐ、会員限定物件をご覧いただけます。
+                    会員限定物件をご覧いただける専用URLは、担当者からメールでお送りします。
                   </p>
                   <div className="btnWrap">
                     <Link href="/properties" className="btn btn--accent">物件を探す</Link>

@@ -1,4 +1,4 @@
-import { ArrowLeft, ExternalLink, Eye, MessageSquare, Clock, Hash } from "lucide-react";
+import { ArrowLeft, ExternalLink, Clock, Hash } from "lucide-react";
 import Link from "next/link";
 import { getPropertyForAdmin } from "@/app/actions/properties";
 import PropertyEditForm from "./PropertyEditForm";
@@ -83,26 +83,8 @@ export default async function PropertyAdminDetail({
           この番号はCSV取込の突合キーのため、画面からは変更できません
         </p>
 
-        <div className="grid grid-cols-3 gap-4 border-t border-reno-line pt-8 mt-8">
-          <div className="text-center">
-            <p className="text-xs font-bold text-reno-mute-dark mb-1">
-              会員の閲覧数
-            </p>
-            <div className="flex items-center justify-center gap-2 text-ink">
-              <Eye size={16} />
-              <span className="text-xl font-bold">{p.stats.memberViews.toLocaleString()}</span>
-            </div>
-            <p className="text-xs font-bold text-reno-mute-dark mt-1">未ログインの閲覧は含みません</p>
-          </div>
-          <div className="text-center border-x border-reno-line">
-            <p className="text-xs font-bold text-reno-mute-dark mb-1">
-              問い合わせ
-            </p>
-            <div className="flex items-center justify-center gap-2 text-teal">
-              <MessageSquare size={16} />
-              <span className="text-xl font-bold">{p.stats.inquiries}</span>
-            </div>
-          </div>
+        {/* 会員の閲覧数・問い合わせ数は 2026-12-03 に廃止（顧客情報を保存しないため数えられない） */}
+        <div className="border-t border-reno-line pt-8 mt-8">
           <div className="text-center">
             <p className="text-xs font-bold text-reno-mute-dark mb-1">
               最終更新

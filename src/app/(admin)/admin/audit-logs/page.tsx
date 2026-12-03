@@ -11,10 +11,9 @@ export const dynamic = "force-dynamic";
 
 type Search = { action?: string; actor?: string; targetType?: string; targetId?: string; page?: string };
 
-/** 対象を開くリンク。物件・会員・取扱会社だけ詳細画面がある。 */
+/** 対象を開くリンク。物件・取扱会社だけ詳細画面がある（会員の画面は 2026-12-03 に廃止）。 */
 function targetHref(type: string | null, id: string): string | null {
   if (type === "PROPERTY" && /^\d+$/.test(id)) return `/admin/properties/${id}`;
-  if (type === "USER" && /^\d+$/.test(id)) return `/admin/users/${id}`;
   if (type === "AGENCY") return `/admin/agencies/detail?name=${encodeURIComponent(id)}`;
   return null;
 }

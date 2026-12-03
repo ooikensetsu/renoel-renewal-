@@ -4,7 +4,6 @@ import Link from "next/link";
 import { redirect } from "next/navigation";
 import { requireAdmin } from "@/lib/auth";
 import { signInPath } from "@/lib/authPaths";
-import { getUnreadInquiryCount } from "@/app/actions/dashboard";
 import AdminNav from "./AdminNav";
 
 // 管理画面配下は毎回サーバー側で権限を確認する（キャッシュさせない）。
@@ -24,9 +23,6 @@ export default async function AdminLayout({
     redirect(auth.reason === "UNAUTHENTICATED" ? signInPath("/admin") : "/");
   }
 
-  // 未対応の問い合わせ件数。左メニューに出す。取得できなければ 0 として出さない。
-  const unread = await getUnreadInquiryCount();
-
   return (
     // admin-root：管理画面だけ Tailwind の寸法を px で解決させる（admin.css を参照）。
     // これが無いと html の font-size: 62.5% を受けて全ての寸法が 62.5% に縮む。
@@ -44,14 +40,14 @@ export default async function AdminLayout({
           </Link>
         </div>
 
-        <AdminNav unreadInquiries={unread} />
+        <AdminNav />
       </aside>
 
       {/* ---------------- 本文 ---------------- */}
       <div className="flex-grow ml-64 flex flex-col min-w-0">
         <header className="min-h-16 bg-white border-b border-reno-line flex items-center justify-end gap-4 px-8 py-3 sticky top-0 z-10">
           {/* 以前ここに検索窓とベル通知があったが、どちらも押しても何も起きなかったため撤去した。
-              検索は会員一覧・物件一覧のそれぞれに実際に動くものを置いている。 */}
+              検索は物件一覧などのそれぞれに実際に動くものを置いている。 */}
           <div className="flex items-center gap-3 min-w-0">
             <div className="w-10 h-10 bg-ink text-white rounded-full flex items-center justify-center font-bold text-sm shrink-0">
               管

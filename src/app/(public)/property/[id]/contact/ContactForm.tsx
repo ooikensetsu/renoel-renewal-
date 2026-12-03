@@ -7,15 +7,8 @@ import Link from "next/link";
 import { COMPANY } from "@/config/company";
 
 type ContactProperty = { id: number; title: string };
-type ContactUser = { name: string | null; email: string | null; tel: string | null } | null;
 
-export default function ContactForm({
-  property,
-  user,
-}: {
-  property: ContactProperty;
-  user: ContactUser;
-}) {
+export default function ContactForm({ property }: { property: ContactProperty }) {
   const [error, setError] = useState("");
   const [success, setSuccess] = useState(false);
   // 控えメールが実際に送れたか。届いていないのに「送信しました」と出さないため。
@@ -79,21 +72,21 @@ export default function ContactForm({
       <div className="fRow">
         <p className="fRow__lb">お名前<span className="tag tag--req">必須</span></p>
         <div className="fRow__ctl">
-          <input type="text" name="name" defaultValue={user?.name || ""} required style={{ width: "100%", padding: "12px", border: "1px solid #ccc", borderRadius: "4px" }} />
+          <input type="text" name="name" required style={{ width: "100%", padding: "12px", border: "1px solid #ccc", borderRadius: "4px" }} />
         </div>
       </div>
 
       <div className="fRow">
         <p className="fRow__lb">メールアドレス<span className="tag tag--req">必須</span></p>
         <div className="fRow__ctl">
-          <input type="email" name="email" defaultValue={user?.email || ""} required style={{ width: "100%", padding: "12px", border: "1px solid #ccc", borderRadius: "4px" }} />
+          <input type="email" name="email" required style={{ width: "100%", padding: "12px", border: "1px solid #ccc", borderRadius: "4px" }} />
         </div>
       </div>
 
       <div className="fRow">
         <p className="fRow__lb">電話番号</p>
         <div className="fRow__ctl">
-          <input type="tel" name="tel" defaultValue={user?.tel || ""} placeholder="090-1234-5678" style={{ width: "100%", padding: "12px", border: "1px solid #ccc", borderRadius: "4px" }} />
+          <input type="tel" name="tel" placeholder="090-1234-5678" style={{ width: "100%", padding: "12px", border: "1px solid #ccc", borderRadius: "4px" }} />
         </div>
       </div>
 

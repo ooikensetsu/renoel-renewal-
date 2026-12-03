@@ -21,11 +21,13 @@ export const AUDIT_ACTIONS = {
   AGENCY_MERGE: { label: "取扱会社の統合", group: "変更" },
   AGENCY_ALIAS_DELETE: { label: "取扱会社の旧表記の解除", group: "変更" },
   AGENCY_READING_SAVE: { label: "取扱会社の読みの保存", group: "変更" },
+  MEMBER_ACCESS_ROTATE: { label: "特別URLの更新", group: "変更" },
+  MEMBER_ACCESS_SEND: { label: "特別URLのメール送信", group: "変更" },
   // 出力
   EXPORT_PROPERTY_CSV: { label: "物件の一括出力（CSV）", group: "出力" },
   EXPORT_CONFIRMATION_BOOK: { label: "確認依頼書の出力（一括印刷）", group: "出力" },
   EXPORT_CONFIRMATION_EACH: { label: "確認依頼書の出力（会社別）", group: "出力" },
-  // 個人情報の閲覧
+  // 個人情報の閲覧（会員・問い合わせの3種は 2026-12-03 に画面ごと廃止。過去の記録の表示用に残す）
   VIEW_USER_LIST: { label: "会員一覧の閲覧", group: "閲覧" },
   VIEW_USER: { label: "会員詳細の閲覧", group: "閲覧" },
   VIEW_INQUIRIES: { label: "問い合わせ一覧の閲覧", group: "閲覧" },

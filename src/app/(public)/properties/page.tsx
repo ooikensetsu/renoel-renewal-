@@ -10,7 +10,7 @@ import { siteImage } from "@/config/siteImages";
  * 以前はこのファイルが "use client" で、非公開物件を含む全データを
  * ソース中の配列に持っていた。「価格非公開」と表示していても、
  * 開発者ツールやページソースから価格・所在地がそのまま読めていた。
- * いまは getPublicProperties() が、未ログインには秘匿項目を含まないデータだけを返す。
+ * いまは getPublicProperties() が、特別URLを開いていない端末には秘匿項目を含まないデータだけを返す。
  *
  * 2026-10-13 から PROPERTIES_PER_PAGE 件ずつのページ分け（?page=。モリシタ版 30dd52d の移植）。
  * 取得は全件のまま、表示する分だけをここで切り出す。
@@ -102,7 +102,7 @@ export default async function PropertiesPage({
             )}
             <div className="propGrid">
               {result.data.slice(pager.start, pager.end).map((property) => {
-                // 鍵つき（会員限定 × 未ログイン）。この分岐に入るとき、
+                // 鍵つき（会員限定 × 特別URLを開いていない端末）。この分岐に入るとき、
                 // property には価格も所在地も画像も入っていない。
                 if (property.locked) {
                   return (
@@ -122,7 +122,7 @@ export default async function PropertiesPage({
                           <div><dt>築年月</dt><dd>–</dd></div>
                         </dl>
                         <p className="propCard__note">
-                          この物件は無料会員限定で公開しています。所在地・写真・図面は会員登録後にご覧いただけます。
+                          この物件は会員限定で公開しています。所在地・写真は、お申し込み後にお送りする専用URLからご覧いただけます。
                         </p>
                       </div>
                     </Link>

@@ -19,7 +19,6 @@ import React, { useEffect } from "react";
 import { useSession } from "next-auth/react";
 import Script from "next/script";
 import { COMPANY } from "@/config/company";
-import { signInPath, AFTER_LOGIN_PATH } from "@/lib/authPaths";
 import AreaProperties from "./AreaProperties";
 import NewArrivals from "./NewArrivals";
 import LoanSimulator from "./LoanSimulator";
@@ -103,8 +102,7 @@ export default function HomePage() {
     </nav>
 
     <div class="header__util">
-      <a class="btnMini btnMini--accent" href="#member">無料会員登録</a>
-      <a class="btnMini" href="#member">ログイン</a>
+      <a class="btnMini btnMini--accent" href="#member">会員限定物件</a>
       <a class="btnMini btnMini--navy" href="#showroom">来店予約</a>
     </div>
 
@@ -123,7 +121,7 @@ export default function HomePage() {
       <li><a href="/properties">物件を探す</a></li>
       <li><a href="https://usedrenovation.ooi-kensetsu.co.jp/sell/">物件を売る</a></li>
       <li><a href="#newarrival">新着物件</a></li>
-      <li><a href="#membership">会員登録のメリット</a></li>
+      <li><a href="#membership">会員限定物件について</a></li>
       <li><a href="#simulation">資金計画</a></li>
       <li><a href="#renovation">リノベーション事例</a></li>
       <li><a href="#voice">お客様の声</a></li>
@@ -132,7 +130,7 @@ export default function HomePage() {
     </ul>
 
     <div class="drawer__cta">
-      <a class="btn btn--accent" href="#member">無料会員登録</a>
+      <a class="btn btn--accent" href="#member">会員限定物件のお申し込み</a>
       <a class="btn btn--light" href="#showroom">来店予約</a>
     </div>
 
@@ -289,7 +287,7 @@ export default function HomePage() {
 
       <div dangerouslySetInnerHTML={{ __html: `
 <!-- ======================================================================
-     会員登録・ログイン
+     会員限定物件のお申し込み（2026-12-03 会員登録・会員ログインを廃止）
 ====================================================================== -->
 <section class="sec sec--tight" id="member">
   <div class="container container--wide">
@@ -297,20 +295,19 @@ export default function HomePage() {
 
       <div class="memberBox__regist">
         <div class="memberBox__head">
-          <p class="memberBox__badge"><span>登録<br>無料</span></p>
+          <p class="memberBox__badge"><span>申込<br>無料</span></p>
           <div>
-            <p class="memberBox__sub">登録がまだの方は</p>
-            <p class="memberBox__ttl">今すぐ登録</p>
+            <p class="memberBox__sub">はじめての方は</p>
+            <p class="memberBox__ttl">今すぐ申し込む</p>
           </div>
         </div>
-        <p class="memberBox__txt">会員登録後すぐに、会員様だけの限定物件をご覧いただけます。</p>
-        <a class="btn btn--accent" href="/member">会員登録はこちら</a>
+        <p class="memberBox__txt">お申し込みいただくと、会員限定物件をご覧いただける専用URLをメールでお送りします。</p>
+        <a class="btn btn--accent" href="/member">無料で申し込む</a>
       </div>
 
       <div class="memberBox__login">
-        <h2 class="memberBox__loginTtl">会員様専用ログイン</h2>
-        <p class="memberBox__txt">ご登録済みの方は、こちらからログインしてください。</p>
-        <a class="btn" href="${signInPath(AFTER_LOGIN_PATH)}">ログイン</a>
+        <h2 class="memberBox__loginTtl">お申し込み済みの方</h2>
+        <p class="memberBox__txt">メールでお送りした専用URLを開くと、会員限定物件をご覧いただけます。専用URLは毎月新しくなります。</p>
       </div>
 
     </div>
@@ -330,11 +327,11 @@ export default function HomePage() {
 <section class="sec sec--gray" id="membership">
   <div class="container container--wide">
     <h2 class="secTtl">
-      <span class="secTtl__main">会員登録のメリット</span>
+      <span class="secTtl__main">お申し込みのメリット</span>
     </h2>
     <p class="secLead">
       流通している中古住宅のうち、Webで一般公開できるのはごく一部です。<br>
-      当社では公開レベルを3段階に分けて、無料会員のお客様・ご来店のお客様に順にお見せしています。
+      当社では公開レベルを3段階に分けて、お申し込みいただいたお客様・ご来店のお客様に順にお見せしています。
     </p>
 
     <ol class="levelList">
@@ -348,7 +345,7 @@ export default function HomePage() {
         <p class="levelCard__no">レベル 2</p>
         <h3 class="levelCard__ttl">会員限定公開</h3>
         <p class="levelCard__num">213<small>件</small></p>
-        <p class="levelCard__txt">無料会員登録をされた方だけにお見せする物件です。ご希望条件を登録いただくと、合致する新着物件をメールでお知らせします。</p>
+        <p class="levelCard__txt">お申し込みいただいた方だけにお見せする物件です。ご希望条件をお知らせいただくと、合致する新着物件をメールでお知らせします。</p>
       </li>
       <li class="levelCard">
         <p class="levelCard__no">レベル 3</p>
@@ -358,7 +355,7 @@ export default function HomePage() {
       </li>
     </ol>
 
-    <div class="btnWrap"><a class="btn btn--accent" href="#member-cta">無料会員登録で会員限定物件を見る</a></div>
+    <div class="btnWrap"><a class="btn btn--accent" href="#member-cta">無料で申し込んで会員限定物件を見る</a></div>
   </div>
 </section>
 
@@ -576,8 +573,8 @@ export default function HomePage() {
   <div class="container container--wide memberCta__inner">
     <h2 class="memberCta__ttl">Web上の物件は、全体の1割ほどです。</h2>
     <p class="memberCta__lead">
-      無料会員登録をしていただくと、会員限定の213件が見られるようになります。<br>
-      ご希望の条件を登録しておけば、条件に合う新着物件を届いた順にメールでお知らせします。
+      お申し込みいただくと、会員限定の213件が見られるようになります。<br>
+      ご希望の条件をお知らせいただければ、条件に合う新着物件を届いた順にメールでお知らせします。
     </p>
     <ul class="memberCta__points">
       <li>会員限定<br>213件を公開</li>
@@ -586,8 +583,7 @@ export default function HomePage() {
       <li>リノベ費用込みの<br>見積り依頼</li>
     </ul>
     <div class="memberCta__btns">
-      <a class="btn btn--accent" href="/member">無料会員登録はこちら</a>
-      <a class="btn btn--light" href="${signInPath(AFTER_LOGIN_PATH)}">会員ログイン</a>
+      <a class="btn btn--accent" href="/member">無料で申し込む</a>
     </div>
   </div>
 </section>
@@ -650,8 +646,7 @@ export default function HomePage() {
         <div>
           <h3>会員サービス</h3>
           <ul>
-            <li><a href="#member">無料会員登録</a></li>
-            <li><a href="#member">会員ログイン</a></li>
+            <li><a href="#member">会員限定物件のお申し込み</a></li>
             <li><a href="#member-cta">希望条件の登録</a></li>
             <li><a href="#member-cta">お気に入り物件</a></li>
             <li><a href="#showroom">来店予約</a></li>
@@ -692,7 +687,7 @@ export default function HomePage() {
 <nav class="spCta" aria-label="お問い合わせ">
   <a href="${COMPANY.telLink}">電話する</a>
   <a href="/properties">物件を探す</a>
-  <a class="is-member" href="#member">無料会員登録</a>
+  <a class="is-member" href="#member">会員限定物件</a>
 </nav>
 
 <a href="#header" id="pagetop" aria-label="ページ上部へ戻る">▲</a>

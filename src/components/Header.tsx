@@ -2,13 +2,10 @@
 "use client";
 
 import React, { useState, useEffect } from "react";
-import { useSession } from "next-auth/react";
 import { COMPANY } from "@/config/company";
 import Link from "next/link";
-import SignInButton from "@/components/SignInButton";
 
 export default function Header() {
-  useSession();
   const [isDrawerOpen, setIsDrawerOpen] = useState(false);
 
   useEffect(() => {
@@ -40,8 +37,8 @@ export default function Header() {
     </nav>
 
     <div className="header__util">
-      <Link className="btnMini btnMini--accent" href="/member">無料会員登録</Link>
-      <SignInButton className="btnMini">ログイン</SignInButton>
+      {/* 2026-12-03 会員登録・会員ログインを廃止。会員限定物件は申し込み後に届く専用URLで見る */}
+      <Link className="btnMini btnMini--accent" href="/member">会員限定物件</Link>
       <a className="btnMini btnMini--navy" href="./#showroom">来店予約</a>
     </div>
 
@@ -57,7 +54,7 @@ export default function Header() {
       <li><a href="/properties">物件を探す</a></li>
       <li><a href="https://usedrenovation.ooi-kensetsu.co.jp/sell/">物件を売る</a></li>
       <li><a href="./#newarrival">新着物件</a></li>
-      <li><a href="./#membership">会員登録のメリット</a></li>
+      <li><a href="./#membership">会員限定物件について</a></li>
       <li><a href="./#simulation">資金計画</a></li>
       <li><a href="./#renovation">リノベーション事例</a></li>
       <li><a href="./#voice">お客様の声</a></li>
@@ -66,7 +63,7 @@ export default function Header() {
     </ul>
 
     <div className="drawer__cta">
-      <Link className="btn btn--accent" href="/member">無料会員登録</Link>
+      <Link className="btn btn--accent" href="/member">会員限定物件のお申し込み</Link>
       <a className="btn btn--light" href="./#showroom">来店予約</a>
     </div>
 

@@ -99,11 +99,13 @@ export const authOptions: NextAuthOptions = {
         });
 
         // 退会済み・停止中・パスワード未設定は認証対象にしない。
+        // 2026-12-03 会員ログインを廃止。管理者（ADMIN）以外は認証しない。
         const activeUser =
           user &&
           user.password &&
           user.deletedAt === null &&
-          user.status === USER_STATUS.ACTIVE
+          user.status === USER_STATUS.ACTIVE &&
+          user.role === ROLE.ADMIN
             ? user
             : null;
 

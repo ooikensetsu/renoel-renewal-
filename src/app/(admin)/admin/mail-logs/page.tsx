@@ -4,8 +4,12 @@ import { MAIL_STATUS } from "@/lib/mail";
 
 /** 送信の種類を日本語にする。DBには英字で入れ、表示のときだけ訳す。 */
 const KIND_LABEL: Record<string, string> = {
+  // 会員登録の2種は 2026-12-03 に廃止。過去の記録の表示用に残す
   REGISTRATION: "会員登録の完了（本人宛）",
   REGISTRATION_ADMIN: "新規入会の通知（管理者宛）",
+  APPLICATION: "申し込み受付（本人宛）",
+  APPLICATION_ADMIN: "申し込み着信（管理者宛）",
+  MEMBER_ACCESS: "特別URLの案内（本人宛）",
   INQUIRY: "問い合わせ受付（本人宛）",
   INQUIRY_ADMIN: "問い合わせ着信（管理者宛）",
 };
@@ -42,7 +46,8 @@ export default async function AdminMailLogsPage() {
       <div>
         <h1 className="text-2xl font-bold text-ink mb-2">メール送信ログ</h1>
         <p className="text-sm text-reno-mute-dark">
-          会員登録の完了メール・お問い合わせの控えと通知メールの送信結果。
+          申し込み・お問い合わせの控えと通知、特別URLの案内メールの送信結果。
+          お客様宛の宛先は記録していない。
           「失敗」が出ている間、その相手には自動返信が届いていない。
         </p>
       </div>
