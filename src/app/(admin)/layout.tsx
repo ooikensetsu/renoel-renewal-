@@ -1,4 +1,5 @@
 import "@/app/globals.css";
+import "@/app/mobile-input.css";
 import "./admin.css";
 import Link from "next/link";
 import { redirect } from "next/navigation";

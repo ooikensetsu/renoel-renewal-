@@ -8,9 +8,12 @@
 ## プロジェクト固有欄
 ```
 プロジェクト名：RENOEL 中古住宅×リノベーション サイト（used-housing-site）
-解決する業務：物件掲載・会員限定物件の出し分け・会員管理・問い合わせ受付（詳細 SYSTEM_SPEC.md）
-利用者と権限：未ログイン=公開物件のみ／会員(USER)／管理者(ADMIN)。role の付与はDB直接操作のみ
-扱う個人情報：有（氏名／メール／電話／郵便番号／住所／問い合わせ本文／閲覧履歴）→ 触る変更は全てL3
+解決する業務：物件掲載・会員限定物件の出し分け（特別URL）・申し込みと問い合わせの受付（詳細 SYSTEM_SPEC.md）
+利用者と権限：一般=公開物件のみ／特別URLを開いた端末=会員限定物件も／管理者(ADMIN)。
+　　　　　　会員登録・会員ログインは 2026-12-03 に廃止。ログインできるのは ADMIN だけ（専用ログインID）。
+　　　　　　管理画面は環境変数 ADMIN_ENTRY_PATH の道の下にだけある（/admin は404）
+扱う個人情報：申し込み・問い合わせの内容をメールで中継する（DBに保存しない。2026-12-03）。
+　　　　　　管理者のアカウントと操作履歴はDBにある。中継・送信に触る変更は全てL3
 本番環境：Vercel／Supabase(PostgreSQL)／メールは Resend(REST)。RESEND_API_KEY 未設定なら送信は必ず失敗として MailLog に残る
 GAS WebApp：該当なし（Next.js / Vercel 構成）
 機械ゲート：`pnpm gate`。秘密情報スキャンは .githooks/pre-commit（git config core.hooksPath .githooks）
@@ -26,9 +29,9 @@ GAS WebApp：該当なし（Next.js / Vercel 構成）
 ```
 
 ## 固有の注意（過去に事故った箇所）
-1. `"use server"` は**直接叩ける公開エンドポイント**。返す／変える関数の冒頭で必ず
-   `requireAdmin()` か `requireUser()`（`src/lib/auth.ts`）を呼ぶ。
-2. 会員限定物件の秘匿は**サーバー側**で。クライアントで隠すだけではソースから価格が読める。
+1. `"use server"` は**直接叩ける公開エンドポイント**。管理用の関数は冒頭で必ず
+   `requireAdmin()`（`src/lib/auth.ts`）を呼ぶ。
+2. 会員限定物件の秘匿は**サーバー側**で（`hasMemberAccess()`）。クライアントで隠すだけではソースから価格が読める。
 3. `NEXTAUTH_SECRET` にフォールバック値を置かない（固定値をpublicリポジトリへ公開した前科あり）。
 4. 会員削除は論理削除（`deletedAt`）。参照系は必ず `deletedAt: null` で絞る。
 5. 本番DBを直接触るスクリプトをリポジトリ直下に置かない（docs/debt.md）。

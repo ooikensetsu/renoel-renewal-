@@ -49,7 +49,8 @@ export default async function PropertyDetailPage({
 
         <section className="sec">
           <div className="container" style={{ maxWidth: "600px", textAlign: "center" }}>
-            <h2 className="text-2xl font-black text-blue-900 mb-4">この物件は会員限定公開です</h2>
+            {/* Tailwind の text-2xl は 62.5% ルートで縮み、本文と重なっていた（2026-12-03 直す） */}
+            <h2 style={{ fontSize: "2.4rem", fontWeight: "bold", lineHeight: 1.5, marginBottom: "16px" }}>この物件は会員限定公開です</h2>
             {/* 2026-12-03 会員登録・ログインを廃止。会員限定物件は申し込み後に届く専用URLで見る */}
             <p className="leadTxt">
               価格・所在地・写真は、お申し込みいただいた方にメールでお送りする専用URLからご覧いただけます。

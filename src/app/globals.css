@@ -1006,23 +1006,3 @@ ul.gallery__thumbs { padding: 0; list-style: none; }
 .photo-viewer__nav svg { width: 26px; height: 26px; fill: none; stroke: currentColor; stroke-width: 2.4; }
 .photo-viewer__nav--prev { left: 0; }
 .photo-viewer__nav--next { right: 0; }
-
-/* 申し込みフォームのプライバシーポリシーへのリンク（2026-12-03）。指で押せる高さを取る */
-.fTerms__link {
-  display: inline-flex; align-items: center; min-height: 44px;
-  font-weight: 700; text-decoration: underline; text-underline-offset: 3px;
-}
-
-/* --------------------------------------------------------------------------
-   iPhone の入力時の自動拡大を止める（2026-12-03）
-   iOS Safari は、文字が16px未満の入力欄を押すと画面を拡大し、入力後も戻らない。
-   スマホ幅では、文字を入力する欄と選択欄をすべて16pxにそろえる。
-   各画面の指定より必ず優先させるため !important を使う。
-   -------------------------------------------------------------------------- */
-@media (max-width: 960px) {
-  input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="hidden"]),
-  select,
-  textarea {
-    font-size: 16px !important;
-  }
-}

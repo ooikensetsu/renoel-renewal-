@@ -1,4 +1,5 @@
 import "@/app/globals.css";
+import "@/app/mobile-input.css";
 import "../(admin)/admin.css";
 
 // ログイン画面は毎回サーバーで描く（入口の道を環境変数から読むため）

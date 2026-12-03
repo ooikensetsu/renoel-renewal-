@@ -214,7 +214,7 @@ export default function MemberPage() {
                         </p>
                         <p>
                           <a href={COMPANY.privacyUrl} target="_blank" rel="noopener noreferrer" className="fTerms__link">
-                            プライバシーポリシーを読む（別のページで開きます）
+                            プライバシーポリシーを読む（別ページ）
                           </a>
                         </p>
                       </div>

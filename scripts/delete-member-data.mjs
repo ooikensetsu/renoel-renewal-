@@ -1,19 +1,19 @@
 /**
  * 会員登録の廃止に伴い、本番DBの顧客情報を控えを取ってから消す（2026-12-03 大野の決定）。
- * 設計は docs/設計宣言_会員限定URL.md（AC-09）。
+ * 設計は docs/設計宣言_会員限定URLと管理画面の入口.md（R-08）。
  *
  * 消すもの（管理者のアカウントとその記録は残す）：
  *   1. 会員（User の role が ADMIN 以外。退会済みを含む）と、その行動履歴（ActivityLog）
  *   2. 問い合わせ（Inquiry）の全件
  *   3. 送信ログ（MailLog）のうち、お客様のアドレスか氏名が入っている種類
  *      （REGISTRATION・REGISTRATION_ADMIN・INQUIRY）
- *   4. レート制限の勘定（RateLimit）のうち、バケット名にアドレスが入っているもの
+ *   4. レート制限の勘定（RateLimit）のうち、key にアドレスが入っているもの
  *
  * 本番DBに書き込むので、AIは実行しない（CLAUDE.md D-15）。大野が実行する。
  * D-17：数える → 控えを取る → 件数を確かめてから消す。
  *
  * 使い方（リポジトリ直下で）:
- *   set -a; . ./.env.new-supabase; set +a
+ *   set -a; . ./.env.renoel-renewal; set +a
  *   node scripts/delete-member-data.mjs <控えの保存先フォルダ>
  *       → 数えるだけ。何も消さない
  *   node scripts/delete-member-data.mjs <控えの保存先フォルダ> --execute --expect <会員>,<問い合わせ>,<送信ログ>,<勘定>
@@ -38,7 +38,7 @@ if (!outDir || outDir.startsWith("--") || (execute && !expected)) {
 const where = {
   user: { role: { not: "ADMIN" } },
   mailLog: { kind: { in: CUSTOMER_MAIL_KINDS } },
-  rateLimit: { bucket: { contains: "@" } },
+  rateLimit: { key: { contains: "@" } },
 };
 
 const prisma = new PrismaClient();
@@ -76,7 +76,7 @@ try {
     prisma.user.deleteMany({ where: { id: { in: users.map((u) => u.id) } } }),
     prisma.inquiry.deleteMany({ where: { id: { in: inquiries.map((i) => i.id) } } }),
     prisma.mailLog.deleteMany({ where: { id: { in: mailLogs.map((m) => m.id) } } }),
-    prisma.rateLimit.deleteMany({ where: { bucket: { in: rateLimits.map((r) => r.bucket) } } }),
+    prisma.rateLimit.deleteMany({ where: { key: { in: rateLimits.map((r) => r.key) } } }),
   ]);
   console.log(`消しました: 行動履歴 ${result[0].count}・会員 ${result[1].count}・問い合わせ ${result[2].count}・送信ログ ${result[3].count}・勘定 ${result[4].count}`);
 } finally {

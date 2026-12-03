@@ -1,5 +1,6 @@
 import "@/app/globals.css";
 import "@/app/(home)/style.css";
+import "@/app/mobile-input.css";
 
 import Header from "@/components/Header";
 import Footer from "@/components/Footer";

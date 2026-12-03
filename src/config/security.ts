@@ -145,7 +145,7 @@ export const SITE_VISIBLE_WHERE = {
  * 会員限定物件の特別URL（2026-12-03 会員登録を廃止して置き換え）。
  * 申し込んだ人には /m/〈合言葉〉 を渡す。開いた端末にクッキーを置き、以後は会員限定物件が見える。
  * 合言葉は SystemSetting に1件だけ置き、管理画面で更新すると古いURLとクッキーは無効になる。
- * 設計は docs/設計宣言_会員限定URL.md。
+ * 設計は docs/設計宣言_会員限定URLと管理画面の入口.md。
  */
 export const MEMBER_ACCESS = {
   /** 合言葉を置く SystemSetting の key */

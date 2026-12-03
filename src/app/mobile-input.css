@@ -1,0 +1,25 @@
+/*
+ * 申し込み・問い合わせ・管理画面の入力欄の共通規則（2026-12-03 モリシタ版 b38ec63 の移植）。
+ * RENOEL はトップ側（(home)/style.css だけ）・公開側（globals＋style）・管理画面（globals＋admin）で
+ * 読み込むCSSが違うため、1ファイルにまとめて4つのレイアウト（ログイン画面を含む）から読み込む（D-09）。
+ */
+
+/* 申し込みフォームのプライバシーポリシーへのリンク（2026-12-03）。指で押せる高さを取る */
+.fTerms__link {
+  display: inline-flex; align-items: center; min-height: 44px;
+  font-weight: 700; text-decoration: underline; text-underline-offset: 3px;
+}
+
+/* --------------------------------------------------------------------------
+   iPhone の入力時の自動拡大を止める（2026-12-03）
+   iOS Safari は、文字が16px未満の入力欄を押すと画面を拡大し、入力後も戻らない。
+   スマホ幅では、文字を入力する欄と選択欄をすべて16pxにそろえる。
+   各画面の指定より必ず優先させるため !important を使う。
+   -------------------------------------------------------------------------- */
+@media (max-width: 960px) {
+  input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="hidden"]),
+  select,
+  textarea {
+    font-size: 16px !important;
+  }
+}

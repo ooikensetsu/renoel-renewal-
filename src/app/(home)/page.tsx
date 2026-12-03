@@ -287,7 +287,7 @@ export default function HomePage() {
 
       <div dangerouslySetInnerHTML={{ __html: `
 <!-- ======================================================================
-     会員限定物件のお申し込み（2026-12-03 会員登録・会員ログインを廃止）
+     会員限定物件のお申し込み
 ====================================================================== -->
 <section class="sec sec--tight" id="member">
   <div class="container container--wide">
@@ -298,7 +298,7 @@ export default function HomePage() {
           <p class="memberBox__badge"><span>申込<br>無料</span></p>
           <div>
             <p class="memberBox__sub">はじめての方は</p>
-            <p class="memberBox__ttl">今すぐ申し込む</p>
+            <p class="memberBox__ttl">今すぐ申込</p>
           </div>
         </div>
         <p class="memberBox__txt">お申し込みいただくと、会員限定物件をご覧いただける専用URLをメールでお送りします。</p>

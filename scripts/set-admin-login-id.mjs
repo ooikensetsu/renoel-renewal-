@@ -1,11 +1,11 @@
 /**
- * 管理者に専用のログインIDを付ける（2026-12-03 大野の決定）。設計は docs/設計宣言_管理画面の入口.md。
+ * 管理者に専用のログインIDを付ける（2026-12-03 大野の決定）。設計は docs/設計宣言_会員限定URLと管理画面の入口.md。
  * 管理画面はメールアドレスではなくこのIDでログインする。IDが無い管理者はログインできない。
  *
  * 本番DBに書き込むので、AIは実行しない（CLAUDE.md D-15）。大野が実行する。
  *
  * 使い方（リポジトリ直下で）:
- *   set -a; . ./.env.new-supabase; set +a
+ *   set -a; . ./.env.renoel-renewal; set +a
  *   node scripts/set-admin-login-id.mjs
  *       → 管理者の一覧（メールアドレスと今のログインID）を見るだけ
  *   node scripts/set-admin-login-id.mjs <管理者のメールアドレス> <ログインID> --execute
