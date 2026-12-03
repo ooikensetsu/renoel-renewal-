@@ -37,6 +37,14 @@ async function gateValue(entry: string): Promise<string> {
   return Buffer.from(signature).toString("base64url");
 }
 
+/** 長さと中身を一定時間で比べる（値の一部一致を応答時間から推し量らせない） */
+function sameValue(a: string, b: string): boolean {
+  if (a.length !== b.length) return false;
+  let diff = 0;
+  for (let i = 0; i < a.length; i++) diff |= a.charCodeAt(i) ^ b.charCodeAt(i);
+  return diff === 0;
+}
+
 function notFound(request: NextRequest): NextResponse {
   return NextResponse.rewrite(new URL(NOT_FOUND_PATH, request.url));
 }
@@ -65,7 +73,7 @@ export async function proxy(request: NextRequest) {
     const isDefaultPage = NEXTAUTH_DEFAULT_PAGES.some((p) => pathname === p || pathname.startsWith(`${p}/`));
     if (isDefaultPage && request.method === "GET") return notFound(request);
     const gate = request.cookies.get(GATE_COOKIE)?.value;
-    if (!entry || !gate || gate !== (await gateValue(entry))) return notFound(request);
+    if (!entry || !gate || !sameValue(gate, await gateValue(entry))) return notFound(request);
   }
 
   return NextResponse.next();
