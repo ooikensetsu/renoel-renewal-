@@ -11,6 +11,7 @@
 
 import { NextResponse, type NextRequest } from "next/server";
 import { isInternalAdminPath, normalizeAdminEntry, toInternalAdminPath } from "@/lib/adminPath";
+import { passesSiteGate } from "@/lib/siteGate";
 
 /** 通行証クッキーの名前と有効時間（12時間） */
 const GATE_COOKIE = "admin_gate";
@@ -49,7 +50,22 @@ function notFound(request: NextRequest): NextResponse {
   return NextResponse.rewrite(new URL(NOT_FOUND_PATH, request.url));
 }
 
+/** サイト全体の閲覧制限で止めたときの応答。ブラウザーがIDとパスワードの入力欄を出す */
+function askSitePassword(): NextResponse {
+  return new NextResponse("このサイトの閲覧には、IDとパスワードが必要です。", {
+    status: 401,
+    headers: {
+      "WWW-Authenticate": 'Basic realm="RENOEL", charset="UTF-8"',
+      "Content-Type": "text/plain; charset=utf-8",
+      "Cache-Control": "no-store",
+    },
+  });
+}
+
 export async function proxy(request: NextRequest) {
+  const siteGate = { user: process.env.SITE_GATE_USER, password: process.env.SITE_GATE_PASSWORD };
+  if (!passesSiteGate(siteGate, request.headers.get("authorization"))) return askSitePassword();
+
   const { pathname, search } = request.nextUrl;
   const entry = normalizeAdminEntry(process.env.ADMIN_ENTRY_PATH);
 
