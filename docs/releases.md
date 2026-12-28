@@ -806,3 +806,10 @@ GHSA-p3m5-59mp-jv5r（Server Actions のサービス停止・高）ほかの対�
 管理画面と特別URLも同じ。デプロイごとの確認用URLは転送しない。
 **ローカル検品**：typecheck・lint・build 合格。Host を替えて5つの道を確認。
 **戻し方**：このコミットを revert して push する。308は閲覧者のブラウザーに残ることがある。
+
+## 2026-12-28 フォームの担当者宛を2件へ
+
+`MAIL_ADMIN_ADDRESS` をカンマ区切りで複数書けるようにした（mailPayload.ts の adminRecipients）。
+本番の宛先は大野のアドレス（検証用に残す・大野の指示）と大井建設の連絡用アドレスの2件。
+**ローカル検品**：test 234件中233件合格（スキップ1件は既存）・typecheck 合格・lint エラー0件。
+**戻し方**：Vercel の `MAIL_ADMIN_ADDRESS` を1件に戻し、再デプロイする。

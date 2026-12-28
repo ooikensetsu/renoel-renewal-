@@ -106,6 +106,14 @@ ${MAIL_SIGNATURE}`,
   };
 }
 
+/** 担当者宛の宛先。MAIL_ADMIN_ADDRESS はカンマ区切りで複数書ける（2026-12-28） */
+function adminRecipients(adminAddress: string): string[] {
+  return headerSafe(adminAddress)
+    .split(",")
+    .map((address) => address.trim())
+    .filter(Boolean);
+}
+
 /** 会員限定物件の申し込みの着信通知（管理者宛）。返信先を申込者にする */
 export function buildApplicationAdminMail(data: {
   name: string;
@@ -115,7 +123,7 @@ export function buildApplicationAdminMail(data: {
 }): MailPayload {
   return {
     from: formatFrom(),
-    to: [headerSafe(data.adminAddress)],
+    to: adminRecipients(data.adminAddress),
     // 件名は送信ログ（MailLog）に残るため、氏名を入れない（顧客情報を保存しない）
     subject: `【${COMPANY.shortName}】会員限定物件の申し込みがありました`,
     text: `会員限定物件の閲覧の申し込みがありました。
@@ -199,7 +207,7 @@ export function buildInquiryAdminMail(data: {
 }): MailPayload {
   return {
     from: formatFrom(),
-    to: [headerSafe(data.adminAddress)],
+    to: adminRecipients(data.adminAddress),
     subject: `【${COMPANY.shortName}】物件へのお問い合わせが届きました（${headerSafe(data.propertyTitle)}）`,
     text: `Webサイトからお問い合わせが届きました。
 

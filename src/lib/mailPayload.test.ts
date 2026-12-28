@@ -203,3 +203,18 @@ test("問い合わせ本文の改行は保つ（本文はヘッダではない�
   });
   assert.ok(mail.text.includes("1行目\n2行目"));
 });
+
+test("担当者宛はカンマ区切りで複数の宛先へ送れる", () => {
+  const adminAddress = "a@example.invalid, b@example.invalid,";
+  const expected = ["a@example.invalid", "b@example.invalid"];
+  const inquiry = {
+    name: "山田",
+    email: "yamada@example.invalid",
+    tel: "",
+    message: "見学希望",
+    propertyTitle: "物件",
+  };
+
+  assert.deepEqual(buildApplicationAdminMail({ ...APPLICATION, adminAddress }).to, expected);
+  assert.deepEqual(buildInquiryAdminMail({ ...inquiry, adminAddress }).to, expected);
+});
