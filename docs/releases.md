@@ -799,3 +799,10 @@ GHSA-p3m5-59mp-jv5r（Server Actions のサービス停止・高）ほかの対�
 **既知の残り**：`/cases/1`〜`3`・`/information/1`〜`2` へのリンク切れ（以前から）。監査は高3・中13（うち14件は未使用の nodemailer）。
 
 **戻し方**：Vercel で renoel-renewal-j8tez0mv5 へ戻す（脆弱性も元に戻る）。
+
+## 2026-12-28 旧ドメインから独自ドメインへの転送
+
+`renoel-renewal.vercel.app` を開くと、同じ道のまま `https://used-home.ooi-kensetsu.co.jp` へ308で移る（next.config.ts の redirects）。
+管理画面と特別URLも同じ。デプロイごとの確認用URLは転送しない。
+**ローカル検品**：typecheck・lint・build 合格。Host を替えて5つの道を確認。
+**戻し方**：このコミットを revert して push する。308は閲覧者のブラウザーに残ることがある。

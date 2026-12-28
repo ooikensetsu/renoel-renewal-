@@ -26,10 +26,24 @@ const SECURITY_HEADERS = [
   },
 ];
 
+/** 独自ドメインへ移る前の本番URL。開いた人を、同じ道のまま独自ドメインへ移す（2026-12-28） */
+const OLD_HOST = "renoel-renewal.vercel.app";
+const SITE_URL = "https://used-home.ooi-kensetsu.co.jp";
+
 const nextConfig: NextConfig = {
   // 使っているフレームワークとその存在を、全レスポンスで名乗らない。
   // これ自体は攻撃を防がないが、既知の脆弱性を持つ版を探す走査の的になる理由も無い。
   poweredByHeader: false,
+  async redirects() {
+    return [
+      {
+        source: "/:path*",
+        has: [{ type: "host", value: OLD_HOST }],
+        destination: `${SITE_URL}/:path*`,
+        permanent: true,
+      },
+    ];
+  },
   async headers() {
     return [{ source: "/:path*", headers: SECURITY_HEADERS }];
   },
