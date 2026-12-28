@@ -771,3 +771,31 @@ $ node --test
 
 **戻し方**：Vercel の Instant Rollback で 6b19663 のデプロイへ戻す。loginId 列は旧コードが読まないため残してよい
 （消す場合 `DROP INDEX "User_loginId_key"; ALTER TABLE "User" DROP COLUMN "loginId";`）。削除したデータは控えのJSONから INSERT で戻す。
+
+## 2026-12-28 フォームのメール送信を開始・独自ドメインへ切り替え（コード変更なし）
+
+| 日付 | 何を変えたか | 実行者 |
+|---|---|---|
+| 2026-12-28 | Vercel 本番に Resend の3項目を登録。Route 53 に DKIM・SPF の3件と `_dmarc`（p=none・会社ドメイン全体）を登録 | 大野 |
+| 2026-12-28 | `NEXTAUTH_URL`・`NEXT_PUBLIC_SITE_ORIGIN` を `https://used-home.ooi-kensetsu.co.jp` へ変更 | Claude（大野の指示） |
+| 2026-12-28 | 15461f8 のデプロイ（dve4275vr）を再デプロイ。Production Ready（renoel-renewal-j8tez0mv5） | Claude（大野の指示） |
+
+**本番の確認（実URL）**：`/member` と `/property/283/contact` から1件ずつ試験送信し、両方とも完了画面と「控えを送信しました」を確認。
+担当者宛2通・控え2通の計4通が受信トレイに届いた（宛先はすべて大野のアドレス）。
+
+**未確認**：本番の管理画面へのログイン（大野が行う）。担当者宛 `MAIL_ADMIN_ADDRESS` は大野のアドレスのまま。大井建設の担当者へ変えるかは【要確認】。
+
+**戻し方**：上の2項目を `https://renoel-renewal.vercel.app` に戻し、再デプロイする。
+
+## 2026-12-28 Next.js 16.5.3・React 19.2.9 へ更新（脆弱性対応・画面と処理の変更なし）
+
+**理由**：本番の Next.js 16.2.12 が GHSA-xqc2-xf4c-x3h3（React Server Components の遠隔コード実行・重大）、
+GHSA-p3m5-59mp-jv5r（Server Actions のサービス停止・高）ほかの対象だった。sharp の下限も 0.35.5 へ上げた。
+きっかけは同日 14:12 の `Next-Action: x` のPOST（自動スキャンとみられる・404）。侵入の有無は断定できていない。
+
+**ローカル検品**：typecheck・build 合格、lint エラー0件、test 233件中232件合格（スキップ1件は既存）。
+公開9画面（1280px・375px）、両フォーム（送信は模擬）、管理画面のログインと8画面を実操作で確認。
+
+**既知の残り**：`/cases/1`〜`3`・`/information/1`〜`2` へのリンク切れ（以前から）。監査は高3・中13（うち14件は未使用の nodemailer）。
+
+**戻し方**：Vercel で renoel-renewal-j8tez0mv5 へ戻す（脆弱性も元に戻る）。
