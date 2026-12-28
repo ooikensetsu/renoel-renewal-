@@ -26,6 +26,13 @@ const SECURITY_HEADERS = [
   },
 ];
 
+/**
+ * 検索結果に載せない指示（2026-12-28）。一般公開を始めるときに、この定数と下の使用箇所を消す。
+ * robots.txt で巡回を止めると、検索エンジンがこの指示を読めなくなる。robots.ts に Disallow: / を足さないこと。
+ * 載らなくなるだけで、URLを知っている人は開ける。
+ */
+const NO_INDEX_HEADER = { key: "X-Robots-Tag", value: "noindex, nofollow" };
+
 /** 独自ドメインへ移る前の本番URL。開いた人を、同じ道のまま独自ドメインへ移す（2026-12-28） */
 const OLD_HOST = "renoel-renewal.vercel.app";
 const SITE_URL = "https://used-home.ooi-kensetsu.co.jp";
@@ -45,7 +52,7 @@ const nextConfig: NextConfig = {
     ];
   },
   async headers() {
-    return [{ source: "/:path*", headers: SECURITY_HEADERS }];
+    return [{ source: "/:path*", headers: [...SECURITY_HEADERS, NO_INDEX_HEADER] }];
   },
 };
 
