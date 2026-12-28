@@ -57,33 +57,20 @@ export default async function PropertiesPage({
 
       <section className="sec sec--gray">
         <div className="container container--wide">
-          <div
-            style={{
-              display: "flex",
-              flexWrap: "wrap",
-              gap: "8px",
-              justifyContent: "center",
-              marginBottom: "32px",
-            }}
-          >
-            <Link
-              href="/properties"
-              className={selectedArea ? "btn btn--light" : "btn btn--navy"}
-              style={{ minWidth: 0, padding: "8px 18px", fontSize: "13px" }}
-            >
+          <nav className="areaFilter" aria-label="エリアで絞り込む">
+            <Link href="/properties" aria-current={selectedArea ? undefined : "page"}>
               すべて
             </Link>
             {AREAS.map((a) => (
               <Link
                 key={a.cityCd}
                 href={`/properties?city=${a.cityCd}`}
-                className={city === a.cityCd ? "btn btn--navy" : "btn btn--light"}
-                style={{ minWidth: 0, padding: "8px 18px", fontSize: "13px" }}
+                aria-current={city === a.cityCd ? "page" : undefined}
               >
                 {a.name}
               </Link>
             ))}
-          </div>
+          </nav>
 
           {!result.success ? (
             <p style={{ textAlign: "center", padding: "40px 0" }}>{result.error}</p>

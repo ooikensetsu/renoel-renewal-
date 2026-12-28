@@ -935,6 +935,19 @@ h1, h2, h3, h4, h5, p { margin: 0; }
   border:1px solid var(--line-l);
 }
 
+/* エリアの絞り込み（物件一覧の上部。2026-12-28）
+   以前の .btn--light は濃い背景に置く白文字用で、この薄い背景では読めなかった。 */
+.areaFilter{display:flex;flex-wrap:wrap;justify-content:center;gap:8px;margin-bottom:32px}
+.areaFilter a{
+  display:inline-flex;align-items:center;justify-content:center;
+  min-width:88px;min-height:44px;padding:0 18px;
+  border:1px solid var(--navy);background:#fff;
+  font-size:14px;color:var(--navy);letter-spacing:.08em;
+  transition:background .3s,color .3s;
+}
+.areaFilter a:hover,
+.areaFilter a[aria-current="page"]{background:var(--navy);color:#fff;opacity:1}
+
 /* ページ送り（物件一覧。2026-10-13 モリシタ版 30dd52d から移植し、この配色に合わせた）
    押せる部分は 44px 四方を確保する（スマホで押しやすい高さ）。
    globals.css に別の .pager があるため名前を分けている。 */
@@ -956,4 +969,8 @@ h1, h2, h3, h4, h5, p { margin: 0; }
   .propPager a{min-width:40px;padding:0 8px}
   .propPager__nums{order:1;width:100%}
   .propPager__step{order:2;flex:1;min-width:0}
+}
+@media screen and (max-width:560px){
+  .areaFilter{gap:6px}
+  .areaFilter a{min-width:0;padding:0 12px;letter-spacing:.04em}
 }
