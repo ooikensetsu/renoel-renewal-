@@ -357,7 +357,7 @@ export default function MemberPage() {
                     会員限定物件をご覧いただける専用URLは、担当者からメールでお送りします。
                   </p>
                   <div className="btnWrap">
-                    <Link href="/properties" className="btn btn--accent">物件を探す</Link>
+                    <a href="/properties" className="btn btn--accent">物件を探す</a>
                     <Link href="/" className="btn btn--navy">トップページへ戻る</Link>
                   </div>
                 </div>

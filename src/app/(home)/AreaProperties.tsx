@@ -160,7 +160,7 @@ export default function AreaProperties() {
                   </div>
                 </Link>
               ) : (
-                <Link key={p.id} className="propCard" href={`/property/${p.id}`}>
+                <a key={p.id} className="propCard" href={`/property/${p.id}`}>
                   <figure className="propCard__fig">
                     {p.images[0] && (
                       // eslint-disable-next-line @next/next/no-img-element -- 外部ストレージ配信のため
@@ -176,16 +176,16 @@ export default function AreaProperties() {
                       {[p.madori, p.address].filter(Boolean).join(" / ")}
                     </p>
                   </div>
-                </Link>
+                </a>
               )
             )}
           </div>
         )}
 
         <div className="btnWrap" style={{ marginTop: "28px" }}>
-          <Link className="btn btn--navy" href={`/properties?city=${cityCd}`}>
+          <a className="btn btn--navy" href={`/properties?city=${cityCd}`}>
             {name}のすべての物件はこちら
-          </Link>
+          </a>
         </div>
       </div>
     </section>

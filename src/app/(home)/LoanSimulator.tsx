@@ -1,7 +1,6 @@
 "use client";
 
 import { useState } from "react";
-import Link from "next/link";
 import { calculateMonthlyPayment } from "@/lib/loan";
 import {
   DEFAULT_ANNUAL_RATE_PERCENT,
@@ -116,9 +115,9 @@ export default function LoanSimulator() {
               <br />
               仲介手数料・登記費用などの諸費用は含みません。
             </p>
-            <Link className="btn btn--navy" href="/simulation">
+            <a className="btn btn--navy" href="/simulation">
               資金計画をもっと詳しく見る
-            </Link>
+            </a>
           </div>
         </div>
       </div>

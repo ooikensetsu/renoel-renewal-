@@ -813,10 +813,10 @@ address{font-style:normal}
   font-size:clamp(13px,1.35vw,14.5px);letter-spacing:.08em;color:var(--navy);line-height:1.7;
 }
 .tag{
-  flex:none;padding:2px 8px;background:var(--line);color:#fff;
+  flex:none;padding:2px 8px;background:var(--line);color:var(--ink);
   font-size:10.5px;letter-spacing:.08em;line-height:1.8;
 }
-.tag--req{background:var(--red)}
+.tag--req{background:var(--red);color:#fff}
 .fRow__ctl input[type="text"],.fRow__ctl input[type="email"],
 .fRow__ctl input[type="tel"],.fRow__ctl input[type="password"],.fRow__ctl select{
   width:100%;padding:11px 13px;border:1px solid var(--line);background:#fff;

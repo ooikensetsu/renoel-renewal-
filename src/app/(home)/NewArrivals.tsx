@@ -96,7 +96,7 @@ export default function NewArrivals() {
               );
 
               return (
-                <Link key={p.id} className="propCard" href={`/property/${p.id}`}>
+                <a key={p.id} className="propCard" href={`/property/${p.id}`}>
                   <figure className="propCard__fig">
                     {p.images[0] && (
                       // eslint-disable-next-line @next/next/no-img-element -- 外部ストレージ配信のため
@@ -141,16 +141,16 @@ export default function NewArrivals() {
                       </div>
                     </dl>
                   </div>
-                </Link>
+                </a>
               );
             })}
           </div>
         )}
 
         <div className="btnWrap">
-          <Link className="btn btn--navy" href="/properties">
+          <a className="btn btn--navy" href="/properties">
             物件一覧をすべて見る
-          </Link>
+          </a>
         </div>
       </div>
     </section>
